@@ -137,3 +137,24 @@ def test_frames_match_tolerates_noise_but_not_differences(lib):
     assert not lib.frames_match(a, a.with_columns(pl.lit("z").alias("k")))
     assert not lib.frames_match(a, a.head(1))
     assert not lib.frames_match(a, a.with_columns(pl.lit(None, pl.Float64).alias("v")))
+
+
+def test_logit_fit_matches_closed_forms(lib):
+    # Two groups: the fitted log odds are each group's sample log odds, and
+    # the log-likelihood is the saturated binomial one.
+    y = np.array([1, 0, 0, 0, 1, 1, 0, 0, 0, 0], dtype=float)
+    g = np.array([0, 0, 0, 0, 1, 1, 1, 1, 1, 1], dtype=float)
+    X = np.column_stack([np.ones(10), g])
+    beta, ll, _ = lib.logit_fit(X, y)
+    assert beta[0] == pytest.approx(math.log(1 / 3), abs=1e-10)
+    assert beta[0] + beta[1] == pytest.approx(math.log(2 / 4), abs=1e-10)
+    want = math.log(0.25) + 3 * math.log(0.75) + 2 * math.log(1 / 3) + 4 * math.log(2 / 3)
+    assert ll == pytest.approx(want, abs=1e-10)
+
+
+def test_boot_quantile_is_type_1(lib):
+    d = np.arange(1, 11, dtype=float)
+    assert lib.boot_quantile(d, 0.025) == 1
+    assert lib.boot_quantile(d, 0.5) == 5
+    assert lib.boot_quantile(d, 0.975) == 10
+    assert lib.boot_quantile(np.array([3.0, math.inf, 2.0, 1.0]), 0.975) == math.inf

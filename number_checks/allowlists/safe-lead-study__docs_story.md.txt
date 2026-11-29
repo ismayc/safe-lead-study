@@ -31,8 +31,6 @@
 10 @ xample, entering the fourth up  # lead-band label (the situation's lead range, e.g. 10 to 14, 7 to 10, 5 or 6), a definition
 14 @ e, entering the fourth up # to  # lead-band label (the situation's lead range, e.g. 10 to 14, 7 to 10, 5 or 6), a definition
 1% @ unting comebacks directly, the  # the 1% safe-lead threshold, a definition fixed by design
-6 @ ## with a range of # to # With  # seconds or minutes of a game-clock reading (6:00, 1:00, 3:00), a time label
-00 @ with a range of # to # With #:  # seconds or minutes of a game-clock reading (6:00, 1:00, 3:00), a time label
 1% @ the red line, leads were lost  # the 1% safe-lead threshold, a definition fixed by design
 10 @ often. The boxed cells are the  # lead-band label (the situation's lead range, e.g. 10 to 14, 7 to 10, 5 or 6), a definition
 14 @ . The boxed cells are the # to  # lead-band label (the situation's lead range, e.g. 10 to 14, 7 to 10, 5 or 6), a definition
@@ -42,7 +40,6 @@
 00 @ hy a lead can read safer at #:  # seconds or minutes of a game-clock reading (6:00, 1:00, 3:00), a time label
 3 @ can read safer at #:# than at  # seconds or minutes of a game-clock reading (6:00, 1:00, 3:00), a time label
 00 @ n read safer at #:# than at #:  # seconds or minutes of a game-clock reading (6:00, 1:00, 3:00), a time label
-1% @ and # in ## to ## The model's  # the 1% safe-lead threshold, a definition fixed by design
 10 @ he observed rates for leads of  # lead-band label (the situation's lead range, e.g. 10 to 14, 7 to 10, 5 or 6), a definition
 14 @ served rates for leads of # to  # lead-band label (the situation's lead range, e.g. 10 to 14, 7 to 10, 5 or 6), a definition
 7 @ he NBA's last minute, leads of  # lead-band label (the situation's lead range, e.g. 10 to 14, 7 to 10, 5 or 6), a definition
@@ -52,3 +49,24 @@
 16 @ to # minutes to play, leads of  # lead band label 16+ (16 or more)
 1 @ g scale. On the dotted line at  # the ratio 1 at which the model is exactly right, a reference line
 10 @ unconditional: a strong team's  # an illustrative 10-point lead in a hypothetical, not a result
+0.001 @ ikelihood-ratio test gives p <  # the reporting threshold for a small p-value, not a result
+14 @ ery combination of five times,  # seconds or minutes of a game-clock reading (14:00, 10:00, 6:00, 1:00), a time label
+00 @  combination of five times, #:  # seconds or minutes of a game-clock reading (14:00, 10:00, 6:00, 1:00), a time label
+10 @ bination of five times, #:# to  # seconds or minutes of a game-clock reading (14:00, 10:00, 6:00, 1:00), a time label
+00 @ ation of five times, #:# to #:  # seconds or minutes of a game-clock reading (14:00, 10:00, 6:00, 1:00), a time label
+8 @ #:# left, and four lead bands,  # lead-band label of a grid specification or situation (8 to 12 through 12 to 16; 7 to 10), a definition
+12 @ eft, and four lead bands, # to  # lead-band label of a grid specification or situation (8 to 12 through 12 to 16; 7 to 10), a definition
+12 @ our lead bands, # to # through  # lead-band label of a grid specification or situation (8 to 12 through 12 to 16; 7 to 10), a definition
+16 @ ead bands, # to # through # to  # lead-band label of a grid specification or situation (8 to 12 through 12 to 16; 7 to 10), a definition
+6 @ nts in ## to ## (# to #). With  # seconds or minutes of a game-clock reading (14:00, 10:00, 6:00, 1:00), a time label
+00 @  in ## to ## (# to #). With #:  # seconds or minutes of a game-clock reading (14:00, 10:00, 6:00, 1:00), a time label
+1% @ d one game more or less in the  # the 1% safe-lead threshold, a definition fixed by design
+1% @ ot overlap either. The model's  # the 1% safe-lead threshold, a definition fixed by design
+1 @ ames. Counted once per game at  # seconds or minutes of a game-clock reading (14:00, 10:00, 6:00, 1:00), a time label
+00 @ s. Counted once per game at #:  # seconds or minutes of a game-clock reading (14:00, 10:00, 6:00, 1:00), a time label
+7 @ e at #:# left, # of # leads of  # lead-band label of a grid specification or situation (8 to 12 through 12 to 16; 7 to 10), a definition
+10 @ #:# left, # of # leads of # to  # lead-band label of a grid specification or situation (8 to 12 through 12 to 16; 7 to 10), a definition
+20 @ ituations. The WNBA played two  # WNBA half length in minutes through 2005 (lib.regulation), a rule fact
+10 @ nute halves through # and four  # WNBA quarter length in minutes from 2006 (lib.regulation), a rule fact
+10 @ tart of the fourth quarter" is  # seconds or minutes of a game-clock reading (14:00, 10:00, 6:00, 1:00), a time label
+00 @ t of the fourth quarter" is #:  # seconds or minutes of a game-clock reading (14:00, 10:00, 6:00, 1:00), a time label

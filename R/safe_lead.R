@@ -195,4 +195,149 @@ fan <- ef |>
             p_comeback_lo = pnorm(-lead / (sigma_lo * sqrt(T / 60))),
             p_comeback_hi = pnorm(-lead / (sigma_hi * sqrt(T / 60))))
 write_csv(fan, "output/brownian_q4_fan_r.csv")
+
+# Tests and intervals added after the November 28, 2026 review (the twin of
+# python/09_uncertainty.py, written from its docstring).
+q4 <- SITUATIONS[SITUATIONS$situation == "start of Q4, up 10-14", ]
+q4_games <- function(lg) {
+  cps |>
+    filter(league == lg, T == if (lg == "nba") q4$t_nba else q4$t_wnba,
+           lead >= q4$lo, lead <= q4$hi) |>
+    select(era, comeback)
+}
+
+# 1. Neighbor steps and the step-or-trend test.
+steps <- bind_rows(lapply(c("nba", "wnba"), function(lg) {
+  x <- q4_games(lg) |> group_by(era) |> summarise(n = n(), k = sum(comeback)) |> arrange(era)
+  x |>
+    mutate(from_era = lag(era), from_rate = lag(k / n), to_rate = k / n,
+           d = purrr::pmap(list(k, n, lag(k), lag(n)), function(k2, n2, k1, n1)
+             if (is.na(k1)) c(NA, NA, NA) else newcombe(k2, n2, k1, n1))) |>
+    filter(!is.na(from_era)) |>
+    transmute(league = lg, from_era, to_era = era, from_rate, to_rate,
+              change = purrr::map_dbl(d, 1), change_lo = purrr::map_dbl(d, 2),
+              change_hi = purrr::map_dbl(d, 3))
+}))
+write_csv(steps, "output/q4_era_steps_r.csv")
+
+trend <- bind_rows(lapply(c("nba", "wnba"), function(lg) {
+  g <- q4_games(lg)
+  eras <- sort(unique(g$era))
+  step_era <- steps |> filter(league == lg) |> slice_max(change, n = 1) |> pull(to_era)
+  g <- g |> mutate(e = match(era, eras) - 1,
+                   after = as.numeric(e >= match(step_era, eras) - 1),
+                   era_f = factor(era, levels = eras))
+  # Relative deviance change of 1e-12 (about 4e-9 in deviance here); 1e-14
+  # is below what double precision can reach and does not converge.
+  ctl <- glm.control(epsilon = 1e-12, maxit = 100)
+  fits <- list(
+    "no change" = glm(comeback ~ 1, binomial, g, control = ctl),
+    "linear trend over eras" = glm(comeback ~ e, binomial, g, control = ctl),
+    "one step" = glm(comeback ~ after, binomial, g, control = ctl),
+    "one rate per era" = glm(comeback ~ era_f, binomial, g, control = ctl))
+  ll <- vapply(fits, function(f) as.numeric(logLik(f)), numeric(1))
+  k <- vapply(fits, function(f) length(coef(f)), integer(1))
+  lin <- fits[["linear trend over eras"]]
+  # Fisher information at the final coefficients (vcov() uses the weights of
+  # glm's last iteration, which differ in the ninth decimal).
+  X <- model.matrix(lin); w <- fitted(lin) * (1 - fitted(lin))
+  slope <- unname(coef(lin)["e"]); slope_se <- sqrt(solve(crossprod(X, X * w))[2, 2])
+  tibble(league = lg, model = names(fits),
+         step_era = if_else(names(fits) == "one step", step_era, NA_character_),
+         n_games = nrow(g), n_params = k, loglik = unname(ll)) |>
+    mutate(lr_vs_no_change = if_else(n_params > 1, 2 * (loglik - ll[1]), NA_real_),
+           p_vs_no_change = pchisq(lr_vs_no_change, n_params - 1, lower.tail = FALSE),
+           lr_per_era_vs_this = if_else(n_params < max(k), 2 * (ll[4] - loglik), NA_real_),
+           p_per_era_vs_this = pchisq(lr_per_era_vs_this, max(k) - n_params, lower.tail = FALSE),
+           is_lin = model == "linear trend over eras",
+           slope = if_else(is_lin, slope, NA_real_),
+           slope_lo = if_else(is_lin, slope - Z95 * slope_se, NA_real_),
+           slope_hi = if_else(is_lin, slope + Z95 * slope_se, NA_real_)) |>
+    select(-is_lin)
+}))
+write_csv(trend, "output/q4_trend_test_r.csv")
+
+# 2. Twenty neighboring specifications, first era against last (NBA).
+nba_eras <- sort(unique(cps$era[cps$league == "nba"]))
+grid_r <- tidyr::expand_grid(T = c(840L, 780L, 720L, 660L, 600L),
+                             tibble(lead_lo = c(8L, 9L, 10L, 12L), lead_hi = c(12L, 15L, 14L, 16L))) |>
+  purrr::pmap(function(T, lead_lo, lead_hi) {
+    x <- cps |> filter(league == "nba", .env$T == .data$T, lead >= lead_lo, lead <= lead_hi)
+    f <- x |> filter(era == nba_eras[1])
+    l <- x |> filter(era == nba_eras[length(nba_eras)])
+    d <- newcombe(sum(l$comeback), nrow(l), sum(f$comeback), nrow(f))
+    tibble(league = "nba", T = T, lead_lo = lead_lo, lead_hi = lead_hi,
+           first_n = nrow(f), first_k = sum(f$comeback), last_n = nrow(l),
+           last_k = sum(l$comeback), first_rate = mean(f$comeback),
+           last_rate = mean(l$comeback), change = d[1], change_lo = d[2], change_hi = d[3])
+  }) |>
+  bind_rows()
+write_csv(grid_r, "output/robustness_grid_r.csv")
+
+# 3. Calibration ratios with game-resampled intervals, then 4. safe-lead
+# intervals, from one random stream.
+set.seed(BOOT_SEED)
+boot_ratio <- function(k, p) {
+  G <- length(k)
+  chunks <- split(seq_len(BOOT_B), ceiling(seq_len(BOOT_B) / 500))
+  unlist(lapply(chunks, function(ix) {
+    w <- rmultinom(length(ix), G, rep(1 / G, G))
+    colSums(w * k) / colSums(w * p)
+  }), use.names = FALSE)
+}
+cal_rows <- tribble(
+  ~row, ~league, ~t0, ~t1, ~l0, ~l1,
+  "last minute, up 7-10, every checkpoint", "nba", 0, 60, 7, 10,
+  "1:00 left, up 7-10, one row per game", "nba", 59, 60, 7, 10,
+  "6 to 12 minutes left, up 16+, every checkpoint", "nba", 360, 720, 16, 99)
+calboot <- cal_rows |>
+  purrr::pmap(function(row, league, t0, t1, l0, l1) {
+    lg <- league
+    c <- cps |>
+      filter(.data$league == lg, T > t0, T <= t1, lead >= l0, lead <= l1) |>
+      left_join(ef |> select(league, era = label, sigma), by = c("league", "era")) |>
+      mutate(pred = pnorm(-lead / (sigma * sqrt(T / 60))))
+    g <- c |> group_by(gameId) |> summarise(k = sum(comeback), p = sum(pred)) |> arrange(gameId)
+    draws <- boot_ratio(g$k, g$p)
+    tibble(league = lg, row = row, n_rows = nrow(c), n_games = nrow(g),
+           comeback_rows = sum(c$comeback), comeback_games = sum(g$k > 0),
+           observed = mean(c$comeback), predicted = mean(c$pred),
+           ratio = sum(g$k) / sum(g$p),
+           ratio_lo = boot_quantile(draws, 0.025), ratio_hi = boot_quantile(draws, 0.975))
+  }) |>
+  bind_rows()
+write_csv(calboot, "output/calibration_bootstrap_r.csv")
+
+safe_from_counts <- function(leads, n, k, q = 0.01) {
+  keep <- n > 0
+  fit <- pava_nonincreasing(k[keep] / n[keep], n[keep])$fit
+  s <- safe_lead(leads[keep], fit, q)
+  if (is.na(s)) Inf else s
+}
+safe_t <- list(nba = c(720L, 360L, 180L, 60L, 30L), wnba = c(600L, 360L, 180L, 60L, 30L))
+safe_cells <- bind_rows(lapply(names(safe_t), function(lg) tidyr::expand_grid(
+  league = lg, era = sort(unique(cps$era[cps$league == lg])), T = safe_t[[lg]])))
+safeboot <- safe_cells |>
+  purrr::pmap(function(league, era, T) {
+    lg <- league; er <- era; Tsec <- T
+    cats <- cps |>
+      filter(.data$league == lg, .data$era == er, .data$T == Tsec) |>
+      count(lead, comeback, name = "m") |>
+      arrange(lead, comeback)
+    leads <- sort(unique(cats$lead))
+    idx <- match(cats$lead, leads)
+    from_weights <- function(w) safe_from_counts(leads, as.numeric(rowsum(w, idx)),
+                                                 as.numeric(rowsum(w * cats$comeback, idx)))
+    pt <- from_weights(cats$m)
+    N <- sum(cats$m)
+    draws <- apply(rmultinom(BOOT_B, N, cats$m / N), 2, from_weights)
+    lo <- boot_quantile(draws, 0.025); hi <- boot_quantile(draws, 0.975)
+    na_inf <- function(v) if (is.infinite(v)) NA_integer_ else as.integer(v)
+    tibble(league = lg, era = er, T = Tsec, q = 0.01, n_games = N, safe_lead = na_inf(pt),
+           boot_lo = na_inf(lo), boot_hi = na_inf(hi),
+           share_no_safe_lead = mean(is.infinite(draws)))
+  }) |>
+  bind_rows()
+write_csv(safeboot, "output/safe_lead_bootstrap_r.csv")
+
 cat("R pipeline: ", nrow(cps), " checkpoints, ", nrow(sm), " cells, ", nrow(fits), " fits\n", sep = "")

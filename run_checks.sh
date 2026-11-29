@@ -27,6 +27,10 @@ echo "=== tier 2: Brownian fits, safe leads, calibration reproduce ==="
 $PY -I python/03_brownian.py --check | tail -1
 
 echo
+echo "=== uncertainty: step-or-trend test, robustness grid, bootstrap intervals reproduce ==="
+$PY -I python/09_uncertainty.py --check | tail -1
+
+echo
 echo "=== example game: the one-game extract reproduces ==="
 $PY -I python/07_example_game.py --check
 

@@ -41,6 +41,22 @@ Made while building (October 19, 2026), each for the reason given:
    top of a cell is its own block of a few games, and no Wilson upper bound
    could ever certify 1%.
 
+Made after the outside review of November 28, 2026 (approved by Chester
+Ismay), each for the reason given:
+
+8. **No "step" claim for the fourth-quarter rise.** A logistic test on the
+   per-game rows finds that a steady trend over the eras fits as well as one
+   step, so the text says the rate rose and that the data cannot say how
+   (`python/09_uncertainty.py`, `output/q4_trend_test.csv`).
+9. **Game-resampled intervals** for the observed safe leads and the model's
+   calibration ratios, because one game contributes many correlated
+   checkpoint rows. The Wilson range of a safe lead's PAVA block stays in
+   `output/safe_leads.csv` but is no longer shown as its range: a block pools
+   larger leads, so its upper bound does not bound the rate at the safe lead.
+10. **A grid of 20 nearby situations** (five times, four lead bands) for the
+    fourth-quarter comparison, because the six situations were picked after
+    a first look (decision 6).
+
 ## Definitions
 
 In `python/lib.py` (Python) and `R/functions.R` (R), each pinned by the same

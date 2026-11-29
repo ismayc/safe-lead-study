@@ -1,0 +1,4 @@
+league,row,n_rows,n_games,comeback_rows,comeback_games,observed,predicted,ratio,ratio_lo,ratio_hi
+nba,"last minute, up 7-10, every checkpoint",78408,11811,137,45,0.0017472707,0.0002809234,6.219740102,4.1887768932,8.6185050517
+nba,"1:00 left, up 7-10, one row per game",6010,6010,36,36,0.0059900166,0.0014519112,4.1256082375,2.8042304516,5.5234147151
+nba,"6 to 12 minutes left, up 16+, every checkpoint",103008,12475,556,162,0.005397639,0.0078521634,0.6874078798,0.5671476093,0.8209025507

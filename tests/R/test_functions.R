@@ -64,3 +64,20 @@ test_that("Newcombe matches the published example", {
   a <- newcombe(56, 70, 48, 80, Z_BONF12)
   expect_true(a[2] < 0.0524 && a[3] > 0.3339)
 })
+
+test_that("bootstrap quantile is type 1, like lib.boot_quantile", {
+  d <- as.numeric(1:10)
+  expect_equal(boot_quantile(d, 0.025), 1)
+  expect_equal(boot_quantile(d, 0.5), 5)
+  expect_equal(boot_quantile(d, 0.975), 10)
+  expect_equal(boot_quantile(c(3, Inf, 2, 1), 0.975), Inf)
+})
+
+test_that("glm's binomial fit matches the closed forms lib.logit_fit is tested on", {
+  y <- c(1, 0, 0, 0, 1, 1, 0, 0, 0, 0); g <- c(0, 0, 0, 0, 1, 1, 1, 1, 1, 1)
+  f <- glm(y ~ g, binomial, control = glm.control(epsilon = 1e-12))
+  expect_equal(unname(coef(f)[1]), log(1 / 3), tolerance = 1e-10)
+  expect_equal(sum(coef(f)), log(2 / 4), tolerance = 1e-10)
+  expect_equal(as.numeric(logLik(f)),
+               log(0.25) + 3 * log(0.75) + 2 * log(1 / 3) + 4 * log(2 / 3), tolerance = 1e-10)
+})

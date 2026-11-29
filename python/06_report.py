@@ -8,6 +8,8 @@ import argparse
 import sys
 from pathlib import Path
 
+import importlib.util
+
 import polars as pl
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,6 +32,26 @@ def mmss(T: int) -> str:
     return f"{T // 60}:{T % 60:02d}"
 
 
+def pval(p: float) -> str:
+    return "p < 0.001" if p < 0.001 else f"p = {p:.2f}"
+
+
+def boot_tol() -> dict:
+    """The reconcile gate's bootstrap tolerances, so the README states the
+    ones the gate applies."""
+    spec = importlib.util.spec_from_file_location("reconcile", ROOT / "python" / "04_reconcile.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.BOOT_TOL
+
+
+def lib_b(sboot: pl.DataFrame) -> str:
+    spec = importlib.util.spec_from_file_location("safe_lead_lib", ROOT / "python" / "lib.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return f"{mod.BOOT_B:,}"
+
+
 def results() -> str:
     cov = pl.read_csv(OUT / "coverage.csv")
     sit = pl.read_csv(OUT / "situations.csv")
@@ -38,6 +60,12 @@ def results() -> str:
     safe = pl.read_csv(OUT / "safe_leads.csv", null_values=[""])
     bsafe = pl.read_csv(OUT / "brownian_safe_leads.csv")
     cal = pl.read_csv(OUT / "brownian_calibration.csv")
+    steps = pl.read_csv(OUT / "q4_era_steps.csv")
+    trend = pl.read_csv(OUT / "q4_trend_test.csv", null_values=[""])
+    grid = pl.read_csv(OUT / "robustness_grid.csv")
+    cboot = pl.read_csv(OUT / "calibration_bootstrap.csv")
+    sboot = pl.read_csv(OUT / "safe_lead_bootstrap.csv", null_values=[""])
+    tol = boot_tol()
 
     used = cov.group_by("league").agg(pl.col("games_used").sum(),
                                       out=pl.sum_horizontal("final_mismatch", "stamp_jump",
@@ -52,7 +80,11 @@ def results() -> str:
         f"one basket; {u['nba']['out']} NBA and {u['wnba']['out']} WNBA games fail those "
         "checks and are left out (per season in `output/coverage.csv`). Every table below "
         "is computed twice, in Python and in R from the same events, and the two agree on "
-        "every cell (`python/04_reconcile.py`).",
+        "every cell (`python/04_reconcile.py`), except the ends of the intervals from "
+        "resampling games: each language draws its own random games, so those ends agree "
+        f"within {tol[('calibration_bootstrap', 'ratio_lo')][1]:.0%} for the model ratios and "
+        f"{tol[('safe_lead_bootstrap', 'boot_lo')][1]} points for the safe leads, while their "
+        "point estimates agree exactly.",
         "",
         "### 1. How often a fixed lead is lost, then and now",
         "",
@@ -73,8 +105,20 @@ def results() -> str:
     adj = nba.filter(pl.col("change_lo_adj") > 0)["situation"].to_list()
     wn = chg.filter((pl.col("league") == "wnba") & (pl.col("change_lo") > 0)).height
     q4 = sit.filter((pl.col("situation") == "start of Q4, up 10-14") & (pl.col("league") == "nba")).sort("era")
-    steps = q4["rate"].diff().to_list()[1:]
-    big = max(range(len(steps)), key=lambda i: steps[i]) + 1
+    ns = steps.filter(pl.col("league") == "nba").sort("from_era")
+    big = ns.sort("change", descending=True).row(0, named=True)
+    first = ns.row(0, named=True)
+    tr = {(r["league"], r["model"]): r for r in trend.iter_rows(named=True)}
+    lin, stp, sat0 = (tr[("nba", m)] for m in ("linear trend over eras", "one step", "no change"))
+    wlin = tr[("wnba", "linear trend over eras")]
+
+    def ci(r: dict, a: str = "change_lo", b: str = "change_hi") -> str:
+        return f"{pts(r[a])} to {pts(r[b])}"
+    g_up = grid.filter(pl.col("change_lo") > 0).height
+    g_lo = grid.sort("change").row(0, named=True)
+    g_hi = grid.sort("change").row(-1, named=True)
+    times = sorted(grid["T"].unique().to_list(), reverse=True)
+    bands = grid.select("lead_lo", "lead_hi").unique().sort("lead_lo", "lead_hi").rows()
     size = (sit.filter(pl.col("league") == "wnba")["n"].sum()
             / sit.filter(pl.col("league") == "nba")["n"].sum())
     lines += [
@@ -83,19 +127,43 @@ def results() -> str:
         f"({'; '.join(plain)}); after the adjustment, {len(adj)} remains"
         f"{'' if len(adj) == 1 else 's'} ({'; '.join(adj)}). A 10 to 14 point lead entering "
         f"the fourth quarter was lost {pct(q4['rate'][0])} of the time in {q4['era'][0]} and "
-        f"{pct(q4['rate'][-1])} in {q4['era'][-1]}; the largest step between neighboring eras "
-        f"is into {q4['era'][big]} ({pct(q4['rate'][big - 1])} to {pct(q4['rate'][big])}). "
+        f"{pct(q4['rate'][-1])} in {q4['era'][-1]}. Across the six eras, a linear trend in the "
+        f"log odds ({lin['slope']:+.3f} per era, 95% {lin['slope_lo']:+.3f} to "
+        f"{lin['slope_hi']:+.3f}) fits better than no change (likelihood-ratio test, "
+        f"{pval(lin['p_vs_no_change'])}). The largest move between neighboring eras is into "
+        f"{big['to_era']} ({pct(big['from_rate'])} to {pct(big['to_rate'])}, {pts(big['change'])} "
+        f"points, 95% {ci(big)}{', which only just excludes zero' if 0 < big['change_lo'] < 0.005 else ''}), and the move into {first['to_era']} is "
+        f"{'nearly as large' if first['change'] > big['change'] / 2 else 'smaller'} "
+        f"({pts(first['change'])}, {ci(first)}). One step into {stp['step_era']} fits "
+        f"{'no better than' if stp['loglik'] <= lin['loglik'] else 'about as well as'} the "
+        f"steady trend (log-likelihood {stp['loglik']:.2f} against {lin['loglik']:.2f}), and a "
+        f"separate rate for every era is no clear gain over either ({pval(lin['p_per_era_vs_this'])} "
+        f"against the trend, {pval(stp['p_per_era_vs_this'])} against the step), so these games "
+        "cannot tell a step from a steady rise (`output/q4_trend_test.csv`). The rise does not "
+        f"depend on the exact situation: at {len(times)} times ({mmss(times[0])} to "
+        f"{mmss(times[-1])} left) and {len(bands)} lead bands "
+        f"({', '.join(f'{a}-{b}' for a, b in bands[:-1])}, and {bands[-1][0]}-{bands[-1][1]}), "
+        f"{g_up} of {grid.height} first-against-last comparisons show a rise whose 95% interval "
+        f"is above zero (smallest {pts(g_lo['change'])}, {ci(g_lo)}; largest "
+        f"{pts(g_hi['change'])}, {ci(g_hi)}; `output/robustness_grid.csv`). "
         f"In the WNBA, {wn} of 6 situations show a change whose interval excludes zero; its "
         f"samples in these situations are {size:.0%} the size of the NBA's, so changes as "
-        "large as the NBA's cannot be ruled out either.",
+        "large as the NBA's cannot be ruled out either (a linear trend over its eras: "
+        f"{pval(wlin['p_vs_no_change'])}).",
         "",
         "![Comebacks from 10-14 entering the fourth quarter](figures/fig1_q4_comebacks_py.png)",
         "",
         "### 2. Safe leads (comeback rate of 1% or less)",
         "",
-        "Observed (PAVA-smoothed) 1% safe lead, with the range from the Wilson bounds of its "
-        "PAVA block; \"n/c\" means the games at that lead are too few to certify 1% even at "
-        "zero comebacks (the upper bound never falls below 1%):",
+        "Observed (PAVA-smoothed) 1% safe lead, with a 95% interval from resampling games "
+        f"({lib_b(sboot)} draws, each smoothed the same way)"
+        + (". \"n/c\" means more than 2.5% of draws found no safe lead"
+           if sboot["boot_hi"].null_count() else "")
+        + ". The interval describes this estimator, which moves in whole points and can sit "
+        "at one end of its interval. The Wilson range of each safe lead's PAVA block, shown "
+        "here before November 28, 2026, is still in `output/safe_leads.csv`, but it is not a "
+        "confidence interval: a block pools larger leads with the safe lead, so its upper "
+        "bound does not bound the comeback rate at the safe lead itself.",
         "",
     ]
     for lg in LEAGUE:
@@ -103,15 +171,20 @@ def results() -> str:
         lines += [f"**{LEAGUE[lg]}**", "",
                   "| Era | " + " | ".join(f"{mmss(t)} left" for t in times) + " |",
                   "|---|" + "---|" * len(times)]
-        s = safe.filter((pl.col("league") == lg) & (pl.col("q") == 0.01))
+        s = sboot.filter((pl.col("league") == lg) & (pl.col("q") == 0.01))
         for era in sorted(s["era"].unique().to_list()):
             cells = []
             for t in times:
                 r = s.filter((pl.col("era") == era) & (pl.col("T") == t)).row(0, named=True)
-                hi = "n/c" if r["safe_lead_hi"] is None else r["safe_lead_hi"]
-                cells.append(f"{r['safe_lead']} ({r['safe_lead_lo']} to {hi})")
+                hi = "n/c" if r["boot_hi"] is None else r["boot_hi"]
+                cells.append(f"{r['safe_lead']} ({r['boot_lo']} to {hi})")
             lines.append(f"| {era} | " + " | ".join(cells) + " |")
         lines.append("")
+    # Each bootstrap safe lead must be the published point estimate.
+    chk = sboot.join(safe.select("league", "era", "T", "q", pl.col("safe_lead").alias("pub")),
+                     on=["league", "era", "T", "q"])
+    if (chk["safe_lead"] != chk["pub"]).any():
+        raise SystemExit("safe_lead_bootstrap.csv and safe_leads.csv disagree on a safe lead")
     lines += [
         "Single cells are noisy (a lead safe at 6:00 can read lower than at 3:00), because "
         "the 1% tail rests on a few hundred games per cell; the era comparison in section 1 "
@@ -139,6 +212,12 @@ def results() -> str:
                  .with_columns(obs=pl.col("obs") / pl.col("n"), pred=pl.col("pred") / pl.col("n")))
     late = pooled.filter((pl.col("league") == "nba") & (pl.col("t_band") == "0-60s")
                          & (pl.col("lead_band") == "7-10")).row(0, named=True)
+    cb = {r["row"]: r for r in cboot.iter_rows(named=True)}
+    lb = cb["last minute, up 7-10, every checkpoint"]
+    pg = cb["1:00 left, up 7-10, one row per game"]
+    bg = cb["6 to 12 minutes left, up 16+, every checkpoint"]
+    if abs(lb["ratio"] - late["obs"] / late["pred"]) > 1e-6:
+        raise SystemExit("calibration_bootstrap.csv and the pooled calibration disagree")
     mid = pooled.filter((pl.col("league") == "nba") & (pl.col("t_band") == "360-720s")
                         & (pl.col("lead_band") == "16+")).row(0, named=True)
     nf = fits.filter((pl.col("league") == "nba") & (pl.col("unit") == "era")).sort("label")
@@ -152,13 +231,23 @@ def results() -> str:
         f"NBA sigma went from {nf['sigma'][0]:.2f} to {nf['sigma'][-1]:.2f}, and the "
         f"intervals of the first and last eras {overlap(nf)}; in the WNBA "
         f"({wf['sigma'][0]:.2f} to {wf['sigma'][-1]:.2f}) they {overlap(wf)}. The model is a smooth summary, not a calculator for the endgame. In "
-        "the NBA's last minute, leads of 7 to 10 are overturned "
-        f"{pct(late['obs'], 2)} of the time against the model's {pct(late['pred'], 2)} "
-        f"({late['obs'] / late['pred']:.1f} times as often): fouling, threes, and timeouts "
+        "the NBA's last minute, leads of 7 to 10 are overturned at "
+        f"{pct(late['obs'], 2)} of checkpoint readings against the model's {pct(late['pred'], 2)} "
+        f"({late['obs'] / late['pred']:.1f} times as often; 95% interval {lb['ratio_lo']:.1f} to "
+        f"{lb['ratio_hi']:.1f}, resampling games). A game is read every 5 seconds there, so "
+        f"those {lb['comeback_rows']} comeback readings come from only {lb['comeback_games']} of "
+        f"{lb['n_games']:,} games. Counted once per game at 1:00 left, {pg['comeback_games']} of "
+        f"{pg['n_games']:,} leads of 7 to 10 were lost ({pct(pg['observed'], 2)}, against the "
+        f"model's {pct(pg['predicted'], 2)}: {pg['ratio']:.1f} times as often, "
+        f"{pg['ratio_lo']:.1f} to {pg['ratio_hi']:.1f}). Fouling, threes, and timeouts "
         "add variance a constant-rate model has no room for. With 6 to 12 minutes left, "
         f"leads of 16 or more are overturned {pct(mid['obs'], 2)} against "
-        f"{pct(mid['pred'], 2)} predicted: big leads belong disproportionately to better "
+        f"{pct(mid['pred'], 2)} predicted (ratio {bg['ratio']:.2f}, {bg['ratio_lo']:.2f} to "
+        f"{bg['ratio_hi']:.2f}): big leads belong disproportionately to better "
         "teams, which a model with no drift ignores (an interpretation, not tested here). "
+        "The model's safe-lead intervals in the table above cover only the sampling error in "
+        "sigma, not this misfit. Because the model overstates comebacks from big leads with "
+        "time left, its fourth-quarter safe leads likely read high. "
         "Full calibration table: `output/brownian_calibration.csv`.",
         "",
         "![sigma by season](figures/fig2_sigma_by_season_py.png)",

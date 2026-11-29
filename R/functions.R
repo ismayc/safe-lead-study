@@ -105,6 +105,15 @@ newcombe <- function(k1, n1, k2, n2, z = Z95) {
   c(d, d - sqrt((p1 - w1[1])^2 + (w2[2] - p2)^2), d + sqrt((w1[2] - p1)^2 + (p2 - w2[1])^2))
 }
 
+# Bootstrap settings, the twins of python/lib.py's. R draws its own random
+# numbers, so bootstrap endpoints agree with Python's only within the
+# tolerances in python/04_reconcile.py.
+BOOT_SEED <- 20261128L
+BOOT_B <- 4000L
+
+# Inverted-CDF quantile (type 1), the same definition as lib.boot_quantile.
+boot_quantile <- function(draws, p) unname(quantile(draws, p, type = 1, names = FALSE))
+
 SITUATIONS <- data.frame(
   situation = c("halftime, up 10-14", "start of Q4, up 10-14", "start of Q4, up 15-19",
                 "6:00 left, up 10-14", "3:00 left, up 7-9", "1:00 left, up 5-6"),

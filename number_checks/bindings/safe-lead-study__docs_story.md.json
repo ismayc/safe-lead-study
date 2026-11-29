@@ -240,36 +240,6 @@
    }
   },
   {
-   "token": "0.17%",
-   "sign": "",
-   "before": "e random-walk model predicts (",
-   "nth": 0,
-   "table": "output/brownian_calibration_pooled.csv",
-   "where": {
-    "league": "nba",
-    "t_band": "0-60s",
-    "lead_band": "7-10"
-   },
-   "column": "observed",
-   "scale": 100,
-   "abs": false
-  },
-  {
-   "token": "0.03%",
-   "sign": "",
-   "before": "alk model predicts (#% against",
-   "nth": 0,
-   "table": "output/brownian_calibration_pooled.csv",
-   "where": {
-    "league": "nba",
-    "t_band": "0-60s",
-    "lead_band": "7-10"
-   },
-   "column": "predicted",
-   "scale": 100,
-   "abs": false
-  },
-  {
    "token": "12",
    "sign": "",
    "before": " entered the fourth quarter up",
@@ -607,136 +577,15 @@
    "abs": false
   },
   {
-   "token": "7.7%",
-   "sign": "",
-   "before": "n intervals. The NBA sits near",
+   "token": "0.3",
+   "sign": "-",
+   "before": "as nearly as large: # points (",
    "nth": 0,
-   "table": "output/situations.csv",
-   "where": {},
-   "column": "expr",
-   "scale": 100,
-   "abs": false,
-   "expr": {
-    "agg": "mean",
-    "table": "output/situations.csv",
-    "column": "rate",
-    "where": {
-     "league": "nba",
-     "situation": "start of Q4, up 10-14"
-    },
-    "range": {
-     "rate": [
-      0.07,
-      0.08
-     ]
-    }
-   }
-  },
-  {
-   "token": "10%",
-   "sign": "",
-   "before": "e eras, then steps up to about",
-   "nth": 0,
-   "table": "output/situations.csv",
-   "where": {},
-   "column": "expr",
-   "scale": 100,
-   "abs": false,
-   "expr": {
-    "agg": "mean",
-    "table": "output/situations.csv",
-    "column": "rate",
-    "where": {
-     "league": "nba",
-     "situation": "start of Q4, up 10-14"
-    },
-    "range": {
-     "rate": [
-      0.1,
-      0.11
-     ]
-    }
-   }
-  },
-  {
-   "token": "7.6%",
-   "sign": "",
-   "before": "gradual. The rate held between",
-   "nth": 0,
-   "table": "output/situations.csv",
-   "where": {},
-   "column": "expr",
-   "scale": 100,
-   "abs": false,
-   "expr": {
-    "agg": "min",
-    "table": "output/situations.csv",
-    "column": "rate",
-    "where": {
-     "league": "nba",
-     "situation": "start of Q4, up 10-14"
-    },
-    "range": {
-     "rate": [
-      0.07,
-      0.08
-     ]
-    }
-   }
-  },
-  {
-   "token": "7.8%",
-   "sign": "",
-   "before": ". The rate held between #% and",
-   "nth": 0,
-   "table": "output/situations.csv",
-   "where": {},
-   "column": "expr",
-   "scale": 100,
-   "abs": false,
-   "expr": {
-    "agg": "max",
-    "table": "output/situations.csv",
-    "column": "rate",
-    "where": {
-     "league": "nba",
-     "situation": "start of Q4, up 10-14"
-    },
-    "range": {
-     "rate": [
-      0.07,
-      0.08
-     ]
-    }
-   }
-  },
-  {
-   "token": "7.8%",
-   "sign": "",
-   "before": "eras, and then it stepped from",
-   "nth": 0,
-   "table": "output/situations.csv",
+   "table": "output/q4_era_steps.csv",
    "where": {
-    "league": "nba",
-    "situation": "start of Q4, up 10-14",
-    "era": "2011-12 to 2015-16"
+    "from_era": "1996-97 to 2000-01"
    },
-   "column": "rate",
-   "scale": 100,
-   "abs": false
-  },
-  {
-   "token": "10.2%",
-   "sign": "",
-   "before": "and then it stepped from #% to",
-   "nth": 0,
-   "table": "output/situations.csv",
-   "where": {
-    "league": "nba",
-    "situation": "start of Q4, up 10-14",
-    "era": "2016-17 to 2020-21"
-   },
-   "column": "rate",
+   "column": "change_lo",
    "scale": 100,
    "abs": false
   },
@@ -843,22 +692,6 @@
    }
   },
   {
-   "token": "20",
-   "sign": "",
-   "before": "eat\">Safe leads</div> ## About",
-   "nth": 0,
-   "table": "output/safe_leads.csv",
-   "where": {
-    "league": "nba",
-    "era": "2021-22 to 2025-26",
-    "T": 720,
-    "q": 0.01
-   },
-   "column": "safe_lead",
-   "scale": 1,
-   "abs": false
-  },
-  {
    "token": "21",
    "sign": "",
    "before": "tart of the fourth quarter was",
@@ -871,182 +704,6 @@
     "q": 0.01
    },
    "column": "safe_lead",
-   "scale": 1,
-   "abs": false
-  },
-  {
-   "token": "17",
-   "sign": "",
-   "before": "s had a Wilson bounds range of",
-   "nth": 0,
-   "table": "output/safe_leads.csv",
-   "where": {
-    "league": "nba",
-    "era": "1996-97 to 2000-01",
-    "T": 720,
-    "q": 0.01
-   },
-   "column": "safe_lead_lo",
-   "scale": 1,
-   "abs": false
-  },
-  {
-   "token": "21",
-   "sign": "",
-   "before": " a Wilson bounds range of # to",
-   "nth": 0,
-   "table": "output/safe_leads.csv",
-   "where": {
-    "league": "nba",
-    "era": "1996-97 to 2000-01",
-    "T": 720,
-    "q": 0.01
-   },
-   "column": "safe_lead_hi",
-   "scale": 1,
-   "abs": false
-  },
-  {
-   "token": "20",
-   "sign": "",
-   "before": " bounds range of # to # It was",
-   "nth": 0,
-   "table": "output/safe_leads.csv",
-   "where": {
-    "league": "nba",
-    "era": "2021-22 to 2025-26",
-    "T": 720,
-    "q": 0.01
-   },
-   "column": "safe_lead",
-   "scale": 1,
-   "abs": false
-  },
-  {
-   "token": "18",
-   "sign": "",
-   "before": "ts in ## to ## with a range of",
-   "nth": 0,
-   "table": "output/safe_leads.csv",
-   "where": {
-    "league": "nba",
-    "era": "2021-22 to 2025-26",
-    "T": 720,
-    "q": 0.01
-   },
-   "column": "safe_lead_lo",
-   "scale": 1,
-   "abs": false
-  },
-  {
-   "token": "23",
-   "sign": "",
-   "before": " ## to ## with a range of # to",
-   "nth": 0,
-   "table": "output/safe_leads.csv",
-   "where": {
-    "league": "nba",
-    "era": "2021-22 to 2025-26",
-    "T": 720,
-    "q": 0.01
-   },
-   "column": "safe_lead_hi",
-   "scale": 1,
-   "abs": false
-  },
-  {
-   "token": "15",
-   "sign": "",
-   "before": " # With #:# left, the lead was",
-   "nth": 0,
-   "table": "output/safe_leads.csv",
-   "where": {
-    "league": "nba",
-    "era": "1996-97 to 2000-01",
-    "T": 360,
-    "q": 0.01
-   },
-   "column": "safe_lead",
-   "scale": 1,
-   "abs": false
-  },
-  {
-   "token": "13",
-   "sign": "",
-   "before": "ith #:# left, the lead was # (",
-   "nth": 0,
-   "table": "output/safe_leads.csv",
-   "where": {
-    "league": "nba",
-    "era": "1996-97 to 2000-01",
-    "T": 360,
-    "q": 0.01
-   },
-   "column": "safe_lead_lo",
-   "scale": 1,
-   "abs": false
-  },
-  {
-   "token": "17",
-   "sign": "",
-   "before": "#:# left, the lead was # (# to",
-   "nth": 0,
-   "table": "output/safe_leads.csv",
-   "where": {
-    "league": "nba",
-    "era": "1996-97 to 2000-01",
-    "T": 360,
-    "q": 0.01
-   },
-   "column": "safe_lead_hi",
-   "scale": 1,
-   "abs": false
-  },
-  {
-   "token": "17",
-   "sign": "",
-   "before": "e lead was # (# to #) and then",
-   "nth": 0,
-   "table": "output/safe_leads.csv",
-   "where": {
-    "league": "nba",
-    "era": "2021-22 to 2025-26",
-    "T": 360,
-    "q": 0.01
-   },
-   "column": "safe_lead",
-   "scale": 1,
-   "abs": false
-  },
-  {
-   "token": "13",
-   "sign": "",
-   "before": "ad was # (# to #) and then # (",
-   "nth": 0,
-   "table": "output/safe_leads.csv",
-   "where": {
-    "league": "nba",
-    "era": "2021-22 to 2025-26",
-    "T": 360,
-    "q": 0.01
-   },
-   "column": "safe_lead_lo",
-   "scale": 1,
-   "abs": false
-  },
-  {
-   "token": "19",
-   "sign": "",
-   "before": "as # (# to #) and then # (# to",
-   "nth": 0,
-   "table": "output/safe_leads.csv",
-   "where": {
-    "league": "nba",
-    "era": "2021-22 to 2025-26",
-    "T": 360,
-    "q": 0.01
-   },
-   "column": "safe_lead_hi",
    "scale": 1,
    "abs": false
   },
@@ -1137,36 +794,6 @@
     "label": "2021-22 to 2025-26"
    },
    "column": "sigma_hi",
-   "scale": 1,
-   "abs": false
-  },
-  {
-   "token": "2.55",
-   "sign": "",
-   "before": "s the comeback step: sigma was",
-   "nth": 0,
-   "table": "output/brownian_fits.csv",
-   "where": {
-    "league": "nba",
-    "unit": "era",
-    "label": "2011-12 to 2015-16"
-   },
-   "column": "sigma",
-   "scale": 1,
-   "abs": false
-  },
-  {
-   "token": "2.81",
-   "sign": "",
-   "before": "p: sigma was # in ## to ## and",
-   "nth": 0,
-   "table": "output/brownian_fits.csv",
-   "where": {
-    "league": "nba",
-    "unit": "era",
-    "label": "2016-17 to 2020-21"
-   },
-   "column": "sigma",
    "scale": 1,
    "abs": false
   },
@@ -1441,9 +1068,52 @@
    "abs": false
   },
   {
+   "token": "11,811",
+   "sign": "",
+   "before": "t readings come from only # of",
+   "nth": 0,
+   "table": "output/calibration_bootstrap.csv",
+   "where": {
+    "row": "last minute, up 7-10, every checkpoint"
+   },
+   "column": "n_games",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "0.54%",
+   "sign": "",
+   "before": "y, leads of # or more are lost",
+   "nth": 0,
+   "table": "output/brownian_calibration_pooled.csv",
+   "where": {
+    "league": "nba",
+    "t_band": "360-720s",
+    "lead_band": "16+"
+   },
+   "column": "observed",
+   "scale": 100,
+   "abs": false
+  },
+  {
+   "token": "0.79%",
+   "sign": "",
+   "before": " the time. This is compared to",
+   "nth": 0,
+   "table": "output/brownian_calibration_pooled.csv",
+   "where": {
+    "league": "nba",
+    "t_band": "360-720s",
+    "lead_band": "16+"
+   },
+   "column": "predicted",
+   "scale": 100,
+   "abs": false
+  },
+  {
    "token": "0.17%",
    "sign": "",
-   "before": "nute, leads of # to # are lost",
+   "before": " predicts, per score reading (",
    "nth": 0,
    "table": "output/brownian_calibration_pooled.csv",
    "where": {
@@ -1458,7 +1128,580 @@
   {
    "token": "0.03%",
    "sign": "",
-   "before": " the time, against the model's",
+   "before": " per score reading (#% against",
+   "nth": 0,
+   "table": "output/brownian_calibration_pooled.csv",
+   "where": {
+    "league": "nba",
+    "t_band": "0-60s",
+    "lead_band": "7-10"
+   },
+   "column": "predicted",
+   "scale": 100,
+   "abs": false
+  },
+  {
+   "token": "4.2",
+   "sign": "",
+   "before": "g (#% against #%). #% interval",
+   "nth": 0,
+   "table": "output/calibration_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "row": "last minute, up 7-10, every checkpoint"
+   },
+   "column": "ratio_lo",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "8.6",
+   "sign": "",
+   "before": " against #%). #% interval # to",
+   "nth": 0,
+   "table": "output/calibration_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "row": "last minute, up 7-10, every checkpoint"
+   },
+   "column": "ratio_hi",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "45",
+   "sign": "",
+   "before": ": the comebacks come from only",
+   "nth": 0,
+   "table": "output/calibration_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "row": "last minute, up 7-10, every checkpoint"
+   },
+   "column": "comeback_games",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "6,816",
+   "sign": "",
+   "before": "ras, a steady trend fits these",
+   "nth": 0,
+   "table": "output/q4_trend_test.csv",
+   "where": {
+    "league": "nba",
+    "model": "no change"
+   },
+   "column": "n_games",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "7.8%",
+   "sign": "",
+   "before": "ng eras was into ## to ## from",
+   "nth": 0,
+   "table": "output/q4_era_steps.csv",
+   "where": {
+    "league": "nba",
+    "from_era": "2011-12 to 2015-16"
+   },
+   "column": "from_rate",
+   "scale": 100,
+   "abs": false
+  },
+  {
+   "token": "10.2%",
+   "sign": "",
+   "before": "s was into ## to ## from #% to",
+   "nth": 0,
+   "table": "output/q4_era_steps.csv",
+   "where": {
+    "league": "nba",
+    "from_era": "2011-12 to 2015-16"
+   },
+   "column": "to_rate",
+   "scale": 100,
+   "abs": false
+  },
+  {
+   "token": "0.0",
+   "sign": "+",
+   "before": "#% to #%, and its #% interval,",
+   "nth": 0,
+   "table": "output/q4_era_steps.csv",
+   "where": {
+    "league": "nba",
+    "from_era": "2011-12 to 2015-16"
+   },
+   "column": "change_lo",
+   "scale": 100,
+   "abs": false
+  },
+  {
+   "token": "4.8",
+   "sign": "+",
+   "before": " #%, and its #% interval, # to",
+   "nth": 0,
+   "table": "output/q4_era_steps.csv",
+   "where": {
+    "league": "nba",
+    "from_era": "2011-12 to 2015-16"
+   },
+   "column": "change_hi",
+   "scale": 100,
+   "abs": false
+  },
+  {
+   "token": "1.8",
+   "sign": "+",
+   "before": " ## to ## was nearly as large:",
+   "nth": 0,
+   "table": "output/q4_era_steps.csv",
+   "where": {
+    "league": "nba",
+    "from_era": "1996-97 to 2000-01"
+   },
+   "column": "change",
+   "scale": 100,
+   "abs": false
+  },
+  {
+   "token": "4.0",
+   "sign": "+",
+   "before": "early as large: # points (# to",
+   "nth": 0,
+   "table": "output/q4_era_steps.csv",
+   "where": {
+    "league": "nba",
+    "from_era": "1996-97 to 2000-01"
+   },
+   "column": "change_hi",
+   "scale": 100,
+   "abs": false
+  },
+  {
+   "token": "0.57",
+   "sign": "",
+   "before": "no clear gain over either (p =",
+   "nth": 0,
+   "table": "output/q4_trend_test.csv",
+   "where": {
+    "league": "nba",
+    "model": "linear trend over eras"
+   },
+   "column": "p_per_era_vs_this",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "20",
+   "sign": "",
+   "before": "nds, # to # through # to # All",
+   "nth": 0,
+   "table": "output/robustness_grid.csv",
+   "where": {},
+   "column": "__rows__",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "2.4",
+   "sign": "+",
+   "before": "is above zero. The smallest is",
+   "nth": 0,
+   "table": "output/robustness_grid.csv",
+   "where": {
+    "league": "nba",
+    "T": 600,
+    "lead_lo": 12,
+    "lead_hi": 16
+   },
+   "column": "change",
+   "scale": 100,
+   "abs": false
+  },
+  {
+   "token": "0.6",
+   "sign": "+",
+   "before": "ro. The smallest is # points (",
+   "nth": 0,
+   "table": "output/robustness_grid.csv",
+   "where": {
+    "league": "nba",
+    "T": 600,
+    "lead_lo": 12,
+    "lead_hi": 16
+   },
+   "column": "change_lo",
+   "scale": 100,
+   "abs": false
+  },
+  {
+   "token": "4.2",
+   "sign": "+",
+   "before": "The smallest is # points (# to",
+   "nth": 0,
+   "table": "output/robustness_grid.csv",
+   "where": {
+    "league": "nba",
+    "T": 600,
+    "lead_lo": 12,
+    "lead_hi": 16
+   },
+   "column": "change_hi",
+   "scale": 100,
+   "abs": false
+  },
+  {
+   "token": "5.5",
+   "sign": "+",
+   "before": "oints (# to #) and the largest",
+   "nth": 0,
+   "table": "output/robustness_grid.csv",
+   "where": {
+    "league": "nba",
+    "T": 840,
+    "lead_lo": 10,
+    "lead_hi": 14
+   },
+   "column": "change",
+   "scale": 100,
+   "abs": false
+  },
+  {
+   "token": "3.1",
+   "sign": "+",
+   "before": "s (# to #) and the largest # (",
+   "nth": 0,
+   "table": "output/robustness_grid.csv",
+   "where": {
+    "league": "nba",
+    "T": 840,
+    "lead_lo": 10,
+    "lead_hi": 14
+   },
+   "column": "change_lo",
+   "scale": 100,
+   "abs": false
+  },
+  {
+   "token": "7.9",
+   "sign": "+",
+   "before": " to #) and the largest # (# to",
+   "nth": 0,
+   "table": "output/robustness_grid.csv",
+   "where": {
+    "league": "nba",
+    "T": 840,
+    "lead_lo": 10,
+    "lead_hi": 14
+   },
+   "column": "change_hi",
+   "scale": 100,
+   "abs": false
+  },
+  {
+   "token": "20",
+   "sign": "",
+   "before": "g an NBA fourth quarter, about",
+   "nth": 0,
+   "table": "output/safe_lead_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "era": "2021-22 to 2025-26",
+    "T": 720,
+    "q": 0.01
+   },
+   "column": "safe_lead",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "17",
+   "sign": "",
+   "before": "## to ## with a #% interval of",
+   "nth": 0,
+   "table": "output/safe_lead_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "era": "1996-97 to 2000-01",
+    "T": 720,
+    "q": 0.01
+   },
+   "column": "boot_lo",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "21",
+   "sign": "",
+   "before": " ## with a #% interval of # to",
+   "nth": 0,
+   "table": "output/safe_lead_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "era": "1996-97 to 2000-01",
+    "T": 720,
+    "q": 0.01
+   },
+   "column": "boot_hi",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "20",
+   "sign": "",
+   "before": " from resampling games. It was",
+   "nth": 0,
+   "table": "output/safe_lead_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "era": "2021-22 to 2025-26",
+    "T": 720,
+    "q": 0.01
+   },
+   "column": "safe_lead",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "18",
+   "sign": "",
+   "before": " It was # points in ## to ## (",
+   "nth": 0,
+   "table": "output/safe_lead_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "era": "2021-22 to 2025-26",
+    "T": 720,
+    "q": 0.01
+   },
+   "column": "boot_lo",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "23",
+   "sign": "",
+   "before": "was # points in ## to ## (# to",
+   "nth": 0,
+   "table": "output/safe_lead_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "era": "2021-22 to 2025-26",
+    "T": 720,
+    "q": 0.01
+   },
+   "column": "boot_hi",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "15",
+   "sign": "",
+   "before": "# to #). With #:# left, it was",
+   "nth": 0,
+   "table": "output/safe_lead_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "era": "1996-97 to 2000-01",
+    "T": 360,
+    "q": 0.01
+   },
+   "column": "safe_lead",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "13",
+   "sign": "",
+   "before": " #). With #:# left, it was # (",
+   "nth": 0,
+   "table": "output/safe_lead_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "era": "1996-97 to 2000-01",
+    "T": 360,
+    "q": 0.01
+   },
+   "column": "boot_lo",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "17",
+   "sign": "",
+   "before": " With #:# left, it was # (# to",
+   "nth": 0,
+   "table": "output/safe_lead_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "era": "1996-97 to 2000-01",
+    "T": 360,
+    "q": 0.01
+   },
+   "column": "boot_hi",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "17",
+   "sign": "",
+   "before": "ft, it was # (# to #) and then",
+   "nth": 0,
+   "table": "output/safe_lead_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "era": "2021-22 to 2025-26",
+    "T": 360,
+    "q": 0.01
+   },
+   "column": "safe_lead",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "13",
+   "sign": "",
+   "before": "it was # (# to #) and then # (",
+   "nth": 0,
+   "table": "output/safe_lead_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "era": "2021-22 to 2025-26",
+    "T": 360,
+    "q": 0.01
+   },
+   "column": "boot_lo",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "17",
+   "sign": "",
+   "before": "as # (# to #) and then # (# to",
+   "nth": 0,
+   "table": "output/safe_lead_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "era": "2021-22 to 2025-26",
+    "T": 360,
+    "q": 0.01
+   },
+   "column": "boot_hi",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "2.55",
+   "sign": "",
+   "before": "en neighboring eras: sigma was",
+   "nth": 0,
+   "table": "output/brownian_fits.csv",
+   "where": {
+    "league": "nba",
+    "unit": "era",
+    "label": "2011-12 to 2015-16"
+   },
+   "column": "sigma",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "2.47",
+   "sign": "",
+   "before": "eighboring eras: sigma was # (",
+   "nth": 0,
+   "table": "output/brownian_fits.csv",
+   "where": {
+    "league": "nba",
+    "unit": "era",
+    "label": "2011-12 to 2015-16"
+   },
+   "column": "sigma_lo",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "2.65",
+   "sign": "",
+   "before": "boring eras: sigma was # (# to",
+   "nth": 0,
+   "table": "output/brownian_fits.csv",
+   "where": {
+    "league": "nba",
+    "unit": "era",
+    "label": "2011-12 to 2015-16"
+   },
+   "column": "sigma_hi",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "2.81",
+   "sign": "",
+   "before": "was # (# to #) in ## to ## and",
+   "nth": 0,
+   "table": "output/brownian_fits.csv",
+   "where": {
+    "league": "nba",
+    "unit": "era",
+    "label": "2016-17 to 2020-21"
+   },
+   "column": "sigma",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "2.71",
+   "sign": "",
+   "before": "# (# to #) in ## to ## and # (",
+   "nth": 0,
+   "table": "output/brownian_fits.csv",
+   "where": {
+    "league": "nba",
+    "unit": "era",
+    "label": "2016-17 to 2020-21"
+   },
+   "column": "sigma_lo",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "2.92",
+   "sign": "",
+   "before": " to #) in ## to ## and # (# to",
+   "nth": 0,
+   "table": "output/brownian_fits.csv",
+   "where": {
+    "league": "nba",
+    "unit": "era",
+    "label": "2016-17 to 2020-21"
+   },
+   "column": "sigma_hi",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "0.17%",
+   "sign": "",
+   "before": "e, leads of # to # are lost at",
+   "nth": 0,
+   "table": "output/brownian_calibration_pooled.csv",
+   "where": {
+    "league": "nba",
+    "t_band": "0-60s",
+    "lead_band": "7-10"
+   },
+   "column": "observed",
+   "scale": 100,
+   "abs": false
+  },
+  {
+   "token": "0.03%",
+   "sign": "",
+   "before": " readings, against the model's",
    "nth": 0,
    "table": "output/brownian_calibration_pooled.csv",
    "where": {
@@ -1473,7 +1716,7 @@
   {
    "token": "6.2",
    "sign": "",
-   "before": "me, against the model's #%, or",
+   "before": "gs, against the model's #%, or",
    "nth": 0,
    "table": "output/brownian_calibration_pooled.csv",
    "where": {},
@@ -1505,33 +1748,199 @@
    }
   },
   {
-   "token": "0.54%",
+   "token": "4.2",
    "sign": "",
-   "before": "y, leads of # or more are lost",
+   "before": "erval from resampling games is",
    "nth": 0,
-   "table": "output/brownian_calibration_pooled.csv",
+   "table": "output/calibration_bootstrap.csv",
    "where": {
     "league": "nba",
-    "t_band": "360-720s",
-    "lead_band": "16+"
+    "row": "last minute, up 7-10, every checkpoint"
+   },
+   "column": "ratio_lo",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "8.6",
+   "sign": "",
+   "before": " from resampling games is # to",
+   "nth": 0,
+   "table": "output/calibration_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "row": "last minute, up 7-10, every checkpoint"
+   },
+   "column": "ratio_hi",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "137",
+   "sign": "",
+   "before": "y five seconds there, so these",
+   "nth": 0,
+   "table": "output/calibration_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "row": "last minute, up 7-10, every checkpoint"
+   },
+   "column": "comeback_rows",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "45",
+   "sign": "",
+   "before": "# lost readings come from only",
+   "nth": 0,
+   "table": "output/calibration_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "row": "last minute, up 7-10, every checkpoint"
+   },
+   "column": "comeback_games",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "36",
+   "sign": "",
+   "before": "ted once per game at #:# left,",
+   "nth": 0,
+   "table": "output/calibration_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "row": "1:00 left, up 7-10, one row per game"
+   },
+   "column": "comeback_games",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "6,010",
+   "sign": "",
+   "before": "nce per game at #:# left, # of",
+   "nth": 0,
+   "table": "output/calibration_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "row": "1:00 left, up 7-10, one row per game"
+   },
+   "column": "n_games",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "0.60%",
+   "sign": "",
+   "before": "f # leads of # to # were lost,",
+   "nth": 0,
+   "table": "output/calibration_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "row": "1:00 left, up 7-10, one row per game"
    },
    "column": "observed",
    "scale": 100,
    "abs": false
   },
   {
-   "token": "0.79%",
+   "token": "0.15%",
    "sign": "",
-   "before": " the time. This is compared to",
+   "before": "e lost, #% against the model's",
    "nth": 0,
-   "table": "output/brownian_calibration_pooled.csv",
+   "table": "output/calibration_bootstrap.csv",
    "where": {
     "league": "nba",
-    "t_band": "360-720s",
-    "lead_band": "16+"
+    "row": "1:00 left, up 7-10, one row per game"
    },
    "column": "predicted",
    "scale": 100,
+   "abs": false
+  },
+  {
+   "token": "4.1",
+   "sign": "",
+   "before": "st, #% against the model's #%:",
+   "nth": 0,
+   "table": "output/calibration_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "row": "1:00 left, up 7-10, one row per game"
+   },
+   "column": "ratio",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "2.8",
+   "sign": "",
+   "before": "model's #%: # times as often (",
+   "nth": 0,
+   "table": "output/calibration_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "row": "1:00 left, up 7-10, one row per game"
+   },
+   "column": "ratio_lo",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "5.5",
+   "sign": "",
+   "before": "l's #%: # times as often (# to",
+   "nth": 0,
+   "table": "output/calibration_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "row": "1:00 left, up 7-10, one row per game"
+   },
+   "column": "ratio_hi",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "0.69",
+   "sign": "",
+   "before": "ed to #% predicted, a ratio of",
+   "nth": 0,
+   "table": "output/calibration_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "row": "6 to 12 minutes left, up 16+, every checkpoint"
+   },
+   "column": "ratio",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "0.57",
+   "sign": "",
+   "before": "o #% predicted, a ratio of # (",
+   "nth": 0,
+   "table": "output/calibration_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "row": "6 to 12 minutes left, up 16+, every checkpoint"
+   },
+   "column": "ratio_lo",
+   "scale": 1,
+   "abs": false
+  },
+  {
+   "token": "0.82",
+   "sign": "",
+   "before": " predicted, a ratio of # (# to",
+   "nth": 0,
+   "table": "output/calibration_bootstrap.csv",
+   "where": {
+    "league": "nba",
+    "row": "6 to 12 minutes left, up 16+, every checkpoint"
+   },
+   "column": "ratio_hi",
+   "scale": 1,
    "abs": false
   }
  ]

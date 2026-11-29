@@ -264,6 +264,38 @@ def brownian_safe_lead(sigma: float, T: float, q: float) -> float:
     return Z_ONE_SIDED[q] * sigma * math.sqrt(T / 60)
 
 
+def logit_fit(X: np.ndarray, y: np.ndarray, tol: float = 1e-12,
+              max_iter: int = 100) -> tuple[np.ndarray, float, int]:
+    """Logistic regression by Newton-Raphson from zero coefficients. X holds
+    every column, the intercept included; y is 0/1. Returns (coefficients,
+    log-likelihood, iterations). Deterministic, so R's twin agrees to
+    rounding."""
+    beta = np.zeros(X.shape[1])
+    for it in range(1, max_iter + 1):
+        p = 1 / (1 + np.exp(-(X @ beta)))
+        step = np.linalg.solve((X * (p * (1 - p))[:, None]).T @ X, X.T @ (y - p))
+        beta = beta + step
+        if np.max(np.abs(step)) < tol:
+            eta = X @ beta
+            ll = float(np.sum(y * eta - np.logaddexp(0, eta)))
+            return beta, ll, it
+    raise RuntimeError("logit did not converge")
+
+
+# Bootstrap settings, shared with R/functions.R. The two languages draw
+# different random numbers, so their bootstrap interval endpoints agree only
+# within the tolerances in python/04_reconcile.py; point estimates are exact.
+BOOT_SEED = 20261128
+BOOT_B = 4000
+
+
+def boot_quantile(draws: np.ndarray, p: float) -> float:
+    """Inverted-CDF quantile (R's quantile type 1): the ceil(p * B)-th
+    smallest draw. Infinite draws sort last."""
+    s = np.sort(np.asarray(draws, dtype=float))
+    return float(s[max(0, math.ceil(p * len(s) - 1e-9) - 1)])
+
+
 def frames_match(new: pl.DataFrame, old: pl.DataFrame, tol: float = 1e-9) -> bool:
     """The --check comparison: same columns and rows, text and integers
     exact, floats within tol. Exact equality is not used for floats because

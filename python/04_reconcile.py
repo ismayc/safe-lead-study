@@ -4,7 +4,14 @@ R/safe_lead.R rebuilds the checkpoints from the shared prepared events and
 recomputes every table. Each pair must have the same rows (after sorting on
 its key columns) and agree within 1e-9 on every numeric cell and exactly on
 every text and integer cell; a missing value must be missing in both.
-Exit status 1 on any difference.
+
+Bootstrap interval endpoints are the exception (python/09_uncertainty.py and
+its R twin draw different random numbers, so they cannot match draw for
+draw). Their point estimates are held to 1e-9 like every other cell; their
+endpoints are held to the tolerances in BOOT_TOL, set from the spread
+between five Python reruns with other seeds (November 28, 2026: calibration
+ratio endpoints moved by up to 3.0% relative, safe-lead endpoints by up to
+2 points). Exit status 1 on any difference.
 """
 from __future__ import annotations
 
@@ -28,6 +35,19 @@ PAIRS = {
     "brownian_calibration": ["league", "era", "t_band", "lead_band"],
     "brownian_q4_fan": ["league", "era"],
     "brownian_calibration_pooled": ["league", "t_band", "lead_band"],
+    "q4_era_steps": ["league", "from_era"],
+    "q4_trend_test": ["league", "model"],
+    "robustness_grid": ["league", "T", "lead_lo", "lead_hi"],
+    "calibration_bootstrap": ["league", "row"],
+    "safe_lead_bootstrap": ["league", "era", "T", "q"],
+}
+# (table, column): ("rel" or "abs", tolerance) for bootstrap endpoints.
+BOOT_TOL = {
+    ("calibration_bootstrap", "ratio_lo"): ("rel", 0.05),
+    ("calibration_bootstrap", "ratio_hi"): ("rel", 0.05),
+    ("safe_lead_bootstrap", "boot_lo"): ("abs", 3),
+    ("safe_lead_bootstrap", "boot_hi"): ("abs", 3),
+    ("safe_lead_bootstrap", "share_no_safe_lead"): ("abs", 0.01),
 }
 
 
@@ -45,6 +65,15 @@ def compare(name: str, keys: list[str]) -> list[str]:
         a, b = py[c], r[c]
         if (a.is_null() != b.is_null()).any():
             fails.append(f"{name}.{c}: missing in one language only")
+            continue
+        if (name, c) in BOOT_TOL:
+            kind, tol = BOOT_TOL[(name, c)]
+            a, b = a.cast(pl.Float64), b.cast(pl.Float64)
+            d = (a - b).abs() / (b.abs() if kind == "rel" else 1)
+            worst = d.max()
+            if worst is not None and worst > tol:
+                fails.append(f"{name}.{c}: bootstrap endpoint differs by {worst:.3g} "
+                             f"({kind}, tolerance {tol})")
             continue
         if a.dtype.is_float() or b.dtype.is_float():
             d = (a.cast(pl.Float64) - b.cast(pl.Float64)).abs().max()

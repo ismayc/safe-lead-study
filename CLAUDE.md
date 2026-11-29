@@ -36,7 +36,11 @@ aggregate tables only.
   the gate. Python uses polars and plotly; the shared venv is `../.venv`.
 - Python and R must agree on every reconciled cell within 1e-9, so methods
   are deterministic (PAVA, Wilson and Newcombe intervals, Fisher scoring).
-  No bootstrap.
+  The one exception (since November 28, 2026) is the game-resampled
+  bootstrap in `python/09_uncertainty.py` and its R twin: point estimates
+  still agree within 1e-9, and interval endpoints agree within the
+  tolerances in `04_reconcile.py` (`BOOT_TOL`). Resample whole games, never
+  checkpoint rows.
 - README results are generated (`python/06_report.py`); never type a number
   into them.
 - **Plan mode first** for any step that drops or filters games, deletes or

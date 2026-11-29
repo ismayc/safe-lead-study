@@ -1,6 +1,6 @@
 """Figures, from committed and R-reconciled outputs only (situations.csv,
 brownian_fits.csv, safe_leads.csv, brownian_safe_leads.csv,
-brownian_calibration.csv). Plotly originals go to figures/; report_builder.py
+brownian_calibration.csv, safe_lead_bootstrap.csv). Plotly originals go to figures/; report_builder.py
 swaps in the family's famplot engine at publish time, so only what famplot
 draws is used (scatter lines and markers, error bars, line shapes, text
 annotations). Every number in a title or annotation is read from those
@@ -8,8 +8,9 @@ tables. The explainer diagrams are python/08_diagrams.py.
 
 Figures:
   fig1_q4_comebacks_py    comeback rate from 10-14 up at the start of the
-                          fourth quarter, by era, with Wilson intervals and
-                          the NBA's 2016-17 step marked
+                          fourth quarter, by era, with Wilson intervals (no
+                          step is marked: python/09_uncertainty.py finds that
+                          a steady rise fits as well as one step)
   fig2_sigma_by_season_py margin volatility (sigma) by season, with 95%
                           intervals and the NBA's first- and last-era fits
   fig3_safe_lead_curve_py 1% safe lead by time left, NBA first and last era:
@@ -18,10 +19,13 @@ Figures:
                           (NBA, all eras pooled) by time left, one line per
                           lead band
 
-Run:  python python/05_figures.py
+Run:  python python/05_figures.py              HTML and PNG
+      python python/05_figures.py --html-only  HTML only (the PNGs need
+                                               kaleido's headless Chrome)
 """
 from __future__ import annotations
 
+import argparse
 import math
 import sys
 from pathlib import Path
@@ -83,22 +87,15 @@ def fig_q4(sit: pl.DataFrame) -> go.Figure:
             customdata=list(zip(r["era"].to_list(), r["k"].to_list(), r["n"].to_list())),
             hovertemplate=f"{name} %{{customdata[0]}}: %{{y:.1f}}% "
                           "(%{customdata[1]} of %{customdata[2]} games)<extra></extra>"))
-    # The NBA's step: the era with the largest rise over the one before it.
-    nba = s.filter(pl.col("league") == "nba").sort("era")
-    rates = nba["rate"].to_list()
-    j = max(range(1, len(rates)), key=lambda i: rates[i] - rates[i - 1])
-    step_season = nba["era"][j].split(" to ")[0]
-    xs = j + 0.5
-    hi_y = float(s["hi"].max()) * 100
-    top = hi_y * 1.35
-    f.add_shape(type="line", x0=xs, x1=xs, y0=0, y1=top, line=dict(color=INK, dash="dot", width=1.2))
-    f.add_annotation(x=xs, y=top, text=f"NBA step in {step_season}:<br>{pct(rates[j - 1])} to {pct(rates[j])}",
-                     showarrow=False, xanchor="left", yanchor="top", font=dict(color=COLORS["nba"], size=12))
+    # No step marker: a steady rise over the eras fits these games as well as
+    # one step (python/09_uncertainty.py, output/q4_trend_test.csv).
+    top = float(s["hi"].max()) * 100 * 1.1
     f.update_layout(**base_layout(
-        f"NBA leads of {a} to {b} entering the fourth are lost more often since {step_season}",
-        "Five-season era (NBA seasons named by starting year; WNBA one year later)",
+        f"NBA leads of {a} to {b} entering the fourth are lost more often than in the late 1990s",
+        "Five-season era, NBA seasons by starting year (96-00 is 1996-2000; WNBA one year later)",
         "Trailing team's win rate (%), 95% interval"))
-    ticks = [f"NBA {1996 + 5 * i}-{2000 + 5 * i}<br>WNBA {1997 + 5 * i}-{2001 + 5 * i}" for i in range(6)]
+    # Short one-word labels: a six-slot axis at 390px has about 42px a slot.
+    ticks = [f"{(1996 + 5 * i) % 100:02d}-{(2000 + 5 * i) % 100:02d}" for i in range(6)]
     f.update_xaxes(tickmode="array", tickvals=list(range(1, 7)), ticktext=ticks)
     f.update_yaxes(range=[0, top])
     return f
@@ -146,7 +143,7 @@ def fig_sigma(fits: pl.DataFrame) -> go.Figure:
     return f
 
 
-def fig_curve(safe: pl.DataFrame, bsafe: pl.DataFrame) -> go.Figure:
+def fig_curve(safe: pl.DataFrame, bsafe: pl.DataFrame, sboot: pl.DataFrame) -> go.Figure:
     f = go.Figure()
     nba = safe.filter((pl.col("league") == "nba") & (pl.col("q") == lib.THRESHOLDS[0]) & (pl.col("T") <= 720))
     eras = sorted(nba["era"].unique().to_list())
@@ -176,10 +173,11 @@ def fig_curve(safe: pl.DataFrame, bsafe: pl.DataFrame) -> go.Figure:
                              text=f"{tag} model: {end['safe_lead']:.1f}",
                              showarrow=False, xanchor="left", yanchor="top", yshift=-30,
                              font=dict(color=color, size=12))
-    last_obs = nba.filter((pl.col("era") == eras[-1]) & (pl.col("T") == 720))["safe_lead"][0]
+    last = sboot.filter((pl.col("league") == "nba") & (pl.col("era") == eras[-1])
+                        & (pl.col("T") == 720)).row(0, named=True)
     f.update_layout(**base_layout(
-        f"About {last_obs} points is safe entering an NBA fourth quarter; "
-        "the model's safe lead has grown",
+        f"About {last['safe_lead']} points ({last['boot_lo']} to {last['boot_hi']}) is safe "
+        "entering an NBA fourth quarter now; the model's safe lead has grown",
         "Minutes of regulation left", "Lead lost 1% of the time or less (points)", height=460))
     return f
 
@@ -203,7 +201,7 @@ def fig_calibration(cal: pl.DataFrame) -> go.Figure:
     ticks = []
     for t in tb["t_band"].to_list():
         a, b = (int(v) // 60 for v in t.rstrip("s").split("-"))
-        ticks.append("last minute" if a == 0 else f"{a} to {b}")
+        ticks.append("0-1" if a == 0 else f"{a}-{b}")
     f = go.Figure()
     leads = c.select("lead_band", "l0").unique().sort("l0")["lead_band"].to_list()
     shown = c.filter((pl.col("e") >= MIN_EXPECTED) & (pl.col("k") > 0))
@@ -218,6 +216,19 @@ def fig_calibration(cal: pl.DataFrame) -> go.Figure:
     f.add_trace(go.Scatter(x=xs, y=[1, 1], mode="lines", name="Model exactly right",
                            line=dict(color=INK, width=1.2, dash="dot"), hoverinfo="skip",
                            showlegend=False))
+    marked = {late["lead_band"]: late, big["lead_band"]: big}
+
+    def name_of(lb, r):
+        base = f"lead {lb[:-1]} or more" if lb.endswith("+") else f"lead {lb.replace('-', ' to ')}"
+        if lb not in marked:
+            return base
+        # The two named points are marked by color and named here, in the
+        # legend, not printed on the plot where they would cross the lines.
+        m = marked[lb]
+        t = ticks[xpos[m["t_band"]] - 1]
+        when = "last minute" if t == "0-1" else f"{t} min left"
+        return f"{base}: {m['ratio']:.1f}x at {when}"
+
     for lb in leads:
         r = shown.filter(pl.col("lead_band") == lb).sort("t0")
         color = palette.get(lb)
@@ -226,31 +237,12 @@ def fig_calibration(cal: pl.DataFrame) -> go.Figure:
         f.add_trace(go.Scatter(
             x=[xpos[t] for t in r["t_band"].to_list()], y=r["ratio"].to_list(),
             mode="lines+markers",
-            name=f"lead {lb[:-1]} or more" if lb.endswith("+") else f"lead {lb.replace('-', ' to ')}",
+            name=name_of(lb, r),
             line=dict(color=color, width=2.6 if lb in palette else 1.4),
             marker=dict(size=8 if lb in palette else 6, color=color),
             customdata=list(zip((r["obs"] * 100).to_list(), (r["pred"] * 100).to_list())),
             hovertemplate=f"lead {lb}: observed %{{customdata[0]:.2f}}%, "
                           "model %{customdata[1]:.2f}%<extra></extra>"))
-    def where(row):
-        t = ticks[xpos[row["t_band"]] - 1]
-        t = t if t == "last minute" else f"{t} minutes left"
-        lb = row["lead_band"]
-        lead = f"up {lb[:-1]} or more" if lb.endswith("+") else f"up {lb.replace('-', ' to ')}"
-        return f"{t[0].upper()}{t[1:]}, {lead}"
-    f.add_annotation(x=xpos[late["t_band"]], y=late["ratio"],
-                     text=f"{where(late)}: lost {late['ratio']:.1f} times as often "
-                          f"as the model says<br>({late['obs'] * 100:.2f}% against "
-                          f"{late['pred'] * 100:.2f}%)",
-                     showarrow=False, xanchor="left", yanchor="middle", xshift=10,
-                     font=dict(color=RED, size=12))
-    f.add_annotation(x=xpos[big["t_band"]], y=big["ratio"],
-                     text=f"{where(big)}:<br>lost less often than predicted "
-                          f"({big['obs'] * 100:.2f}% against {big['pred'] * 100:.2f}%)",
-                     showarrow=False, xanchor="center", yanchor="top", yshift=-12,
-                     font=dict(color=COLORS["nba"], size=12))
-    f.add_annotation(x=len(xpos), y=1, text="model exactly right", showarrow=False,
-                     xanchor="right", yanchor="bottom", yshift=3, font=dict(color=INK, size=11.5))
     f.update_layout(**base_layout(
         "The random walk underrates last-minute comebacks and overrates big-lead ones",
         "Minutes of regulation left", "Observed comebacks / model's prediction (log scale)",
@@ -258,24 +250,34 @@ def fig_calibration(cal: pl.DataFrame) -> go.Figure:
     f.update_xaxes(tickmode="array", tickvals=list(xpos.values()), ticktext=ticks)
     # Log axes take their range in log10 units, in plotly and in famplot.
     lo, hi = float(shown["ratio"].min()), float(shown["ratio"].max())
-    f.update_yaxes(type="log", range=[math.log10(lo * 0.55), math.log10(hi * 1.5)])
+    r0, r1 = lo * 0.55, hi * 1.5
+    # Explicit ticks: plotly's default minor labels on a log axis print 0.7
+    # as "7". famplot draws its own log ticks in data units.
+    tv = [v for v in (0.3, 0.5, 0.7, 1, 2, 4, 6, 8, 10) if r0 <= v <= r1]
+    f.update_yaxes(type="log", range=[math.log10(r0), math.log10(r1)],
+                   tickmode="array", tickvals=tv, ticktext=[f"{v:g}x" for v in tv])
     return f
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--html-only", action="store_true")
+    args = ap.parse_args()
     FIG.mkdir(exist_ok=True)
     sit = pl.read_csv(OUT / "situations.csv")
     fits = pl.read_csv(OUT / "brownian_fits.csv")
     safe = pl.read_csv(OUT / "safe_leads.csv", null_values=[""])
     bsafe = pl.read_csv(OUT / "brownian_safe_leads.csv")
     cal = pl.read_csv(OUT / "brownian_calibration.csv")
+    sboot = pl.read_csv(OUT / "safe_lead_bootstrap.csv")
     for name, fig in [("fig1_q4_comebacks_py", fig_q4(sit)),
                       ("fig2_sigma_by_season_py", fig_sigma(fits)),
-                      ("fig3_safe_lead_curve_py", fig_curve(safe, bsafe)),
+                      ("fig3_safe_lead_curve_py", fig_curve(safe, bsafe, sboot)),
                       ("fig4_calibration_py", fig_calibration(cal))]:
         fig.write_html(FIG / f"{name}.html", include_plotlyjs="cdn", full_html=True)
-        fig.write_image(FIG / f"{name}.png", width=900, height=fig.layout.height or 420, scale=2)
-        print("wrote", name)
+        if not args.html_only:
+            fig.write_image(FIG / f"{name}.png", width=900, height=fig.layout.height or 420, scale=2)
+        print("wrote", name, "(HTML only)" if args.html_only else "")
 
 
 if __name__ == "__main__":

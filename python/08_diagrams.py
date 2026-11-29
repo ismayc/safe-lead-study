@@ -158,12 +158,12 @@ def dg_game(layout: str) -> fd.Diagram:
            dash="3 3")
     # zoom panel: the last two minutes
     zm = switch // 60
-    d.text(zx, zy - 22 if layout == "wide" else zy - 30,
+    d.text(zx, zy - 38 if layout == "wide" else zy - 30,
            f"Last {zm} minutes:" if layout == "wide" else
            f"Last {zm} minutes: every {fine} seconds",
            size=s, weight="600")
     if layout == "wide":
-        d.text(zx, zy - 6, f"every {fine} seconds", size=s, fill="ink3")
+        d.text(zx, zy - 16, f"every {fine} seconds", size=s, fill="ink3")
     ZX, ZY = game_panel(d, g, zx, zy, zw, zh, switch, 0, zlo, zhi, fine,
                         2 if zhi - zlo <= 12 else 5, s, show_band=False, mark_q4=False)
     for T in (switch, switch // 2, 0):
