@@ -45,11 +45,40 @@ def boot_tol() -> dict:
     return mod.BOOT_TOL
 
 
-def lib_b(sboot: pl.DataFrame) -> str:
+def load_lib():
     spec = importlib.util.spec_from_file_location("safe_lead_lib", ROOT / "python" / "lib.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return f"{mod.BOOT_B:,}"
+    return mod
+
+
+def lib_b(sboot: pl.DataFrame) -> str:
+    return f"{load_lib().BOOT_B:,}"
+
+
+def lo_pts(x: float) -> str:
+    """A lower bound in points, with a second decimal when one decimal would
+    round it to zero."""
+    return f"{100 * x:+.2f}" if abs(100 * x) < 0.05 else pts(x)
+
+
+def step_survives_adjustment(big: dict) -> bool:
+    """Whether the largest neighbor-era step still excludes zero after the
+    Bonferroni adjustment in q4_era_steps.csv (change_lo_adj, change_hi_adj,
+    written by 09_uncertainty.py)."""
+    return big["change_lo_adj"] > 0 or big["change_hi_adj"] < 0
+
+
+def era_ratios(cal: pl.DataFrame, t_band: str, lead_band: str) -> list[tuple[str, float]]:
+    """Observed over predicted comeback rate by NBA era for one band, each
+    era's rates weighted by its checkpoints."""
+    r = (cal.filter((pl.col("league") == "nba") & (pl.col("t_band") == t_band)
+                    & (pl.col("lead_band") == lead_band))
+            .group_by("era")
+            .agg(ratio=(pl.col("observed") * pl.col("n")).sum()
+                 / (pl.col("predicted") * pl.col("n")).sum())
+            .sort("era"))
+    return list(r.iter_rows())
 
 
 def results() -> str:
@@ -121,6 +150,35 @@ def results() -> str:
     bands = grid.select("lead_lo", "lead_hi").unique().sort("lead_lo", "lead_hi").rows()
     size = (sit.filter(pl.col("league") == "wnba")["n"].sum()
             / sit.filter(pl.col("league") == "nba")["n"].sum())
+    # The largest step was picked after looking, so say whether it would
+    # survive an adjustment for picking it from all the neighbor steps.
+    big_note = ""
+    if 0 < big["change_lo"] < 0.005:
+        big_note = ", which only just excludes zero"
+        if not step_survives_adjustment(big):
+            big_note += (" and would not survive an adjustment for picking the largest of "
+                         f"{ns.height} steps (adjusted interval {pts(big['change_lo_adj'])} to "
+                         f"{pts(big['change_hi_adj'])})")
+    # WNBA: does each situation's interval contain the NBA's change there?
+    wq = chg.filter((pl.col("league") == "wnba") & (pl.col("situation") == q4["situation"][0])).row(0, named=True)
+    nq = chg.filter((pl.col("league") == "nba") & (pl.col("situation") == q4["situation"][0])).row(0, named=True)
+    others = [(w, chg.filter((pl.col("league") == "nba") & (pl.col("situation") == w["situation"])).row(0, named=True))
+              for w in chg.filter((pl.col("league") == "wnba")
+                                  & (pl.col("situation") != q4["situation"][0])).iter_rows(named=True)]
+    holds = sum(w["change_lo"] <= n["change"] <= w["change_hi"] for w, n in others)
+    q4_in = wq["change_lo"] <= nq["change"] <= wq["change_hi"]
+    q4_adj_in = wq["change_lo_adj"] <= nq["change"] <= wq["change_hi_adj"]
+    if q4_in:
+        wnba_q4 = (f"entering the fourth up 10 to 14, its interval ({ci(wq)}) contains a rise as "
+                   f"large as the NBA's {pts(nq['change'])}")
+    else:
+        wnba_q4 = (f"entering the fourth up 10 to 14, its unadjusted interval ({ci(wq)}) just "
+                   f"excludes a rise as large as the NBA's {pts(nq['change'])}, but the adjusted "
+                   f"interval ({ci(wq, 'change_lo_adj', 'change_hi_adj')}) "
+                   f"{'does not' if q4_adj_in else 'excludes it too'}")
+    wnba_rest = (f"in {'each' if holds == len(others) else f'{holds}'} of the other "
+                 f"{len(others)} situations, the WNBA interval contains the NBA's change in that "
+                 "same situation")
     lines += [
         "",
         f"In the NBA, {len(plain)} of 6 situations show a rise whose interval excludes zero "
@@ -132,7 +190,7 @@ def results() -> str:
         f"{lin['slope_hi']:+.3f}) fits better than no change (likelihood-ratio test, "
         f"{pval(lin['p_vs_no_change'])}). The largest move between neighboring eras is into "
         f"{big['to_era']} ({pct(big['from_rate'])} to {pct(big['to_rate'])}, {pts(big['change'])} "
-        f"points, 95% {ci(big)}{', which only just excludes zero' if 0 < big['change_lo'] < 0.005 else ''}), and the move into {first['to_era']} is "
+        f"points, 95% {lo_pts(big['change_lo'])} to {pts(big['change_hi'])}{big_note}), and the move into {first['to_era']} is "
         f"{'nearly as large' if first['change'] > big['change'] / 2 else 'smaller'} "
         f"({pts(first['change'])}, {ci(first)}). One step into {stp['step_era']} fits "
         f"{'no better than' if stp['loglik'] <= lin['loglik'] else 'about as well as'} the "
@@ -147,8 +205,8 @@ def results() -> str:
         f"is above zero (smallest {pts(g_lo['change'])}, {ci(g_lo)}; largest "
         f"{pts(g_hi['change'])}, {ci(g_hi)}; `output/robustness_grid.csv`). "
         f"In the WNBA, {wn} of 6 situations show a change whose interval excludes zero; its "
-        f"samples in these situations are {size:.0%} the size of the NBA's, so changes as "
-        "large as the NBA's cannot be ruled out either (a linear trend over its eras: "
+        f"samples in these situations are {size:.0%} the size of the NBA's. {wnba_q4[0].upper()}"
+        f"{wnba_q4[1:]}. {wnba_rest[0].upper()}{wnba_rest[1:]} (a linear trend over its eras: "
         f"{pval(wlin['p_vs_no_change'])}).",
         "",
         "![Comebacks from 10-14 entering the fourth quarter](figures/fig1_q4_comebacks_py.png)",
@@ -220,6 +278,13 @@ def results() -> str:
         raise SystemExit("calibration_bootstrap.csv and the pooled calibration disagree")
     mid = pooled.filter((pl.col("league") == "nba") & (pl.col("t_band") == "360-720s")
                         & (pl.col("lead_band") == "16+")).row(0, named=True)
+    # The pooled 0.69 mixes eras; the text below names the eras where the
+    # model overstates (ratio under 0.9) and the one where it was close.
+    # Stop if the pattern changes, so the sentence cannot drift from the data.
+    ers = era_ratios(cal, "360-720s", "16+")
+    over = [e for e, r in ers if r < 0.9]
+    if not (ers[0][1] >= 0.9 and over == [e for e, _ in ers[1:]]):
+        raise SystemExit(f"per-era model ratios changed pattern: {ers}")
     nf = fits.filter((pl.col("league") == "nba") & (pl.col("unit") == "era")).sort("label")
     wf = fits.filter((pl.col("league") == "wnba") & (pl.col("unit") == "era")).sort("label")
 
@@ -239,15 +304,17 @@ def results() -> str:
         f"{lb['n_games']:,} games. Counted once per game at 1:00 left, {pg['comeback_games']} of "
         f"{pg['n_games']:,} leads of 7 to 10 were lost ({pct(pg['observed'], 2)}, against the "
         f"model's {pct(pg['predicted'], 2)}: {pg['ratio']:.1f} times as often, "
-        f"{pg['ratio_lo']:.1f} to {pg['ratio_hi']:.1f}). Fouling, threes, and timeouts "
-        "add variance a constant-rate model has no room for. With 6 to 12 minutes left, "
+        f"{pg['ratio_lo']:.1f} to {pg['ratio_hi']:.1f}). Late-game fouling, threes, and "
+        "timeouts are likely causes (not tested here). With 6 to 12 minutes left, "
         f"leads of 16 or more are overturned {pct(mid['obs'], 2)} against "
         f"{pct(mid['pred'], 2)} predicted (ratio {bg['ratio']:.2f}, {bg['ratio_lo']:.2f} to "
         f"{bg['ratio_hi']:.2f}): big leads belong disproportionately to better "
         "teams, which a model with no drift ignores (an interpretation, not tested here). "
         "The model's safe-lead intervals in the table above cover only the sampling error in "
-        "sigma, not this misfit. Because the model overstates comebacks from big leads with "
-        "time left, its fourth-quarter safe leads likely read high. "
+        f"sigma, not this misfit. That {bg['ratio']:.2f} pools the eras. Era by era (point estimates "
+        "only, no per-era intervals), the model overstates these comebacks in every era from "
+        f"the {over[0]} era on, so its fourth-quarter safe leads for those eras likely read high; in "
+        f"{ers[0][0]} it was close. "
         "Full calibration table: `output/brownian_calibration.csv`.",
         "",
         "![sigma by season](figures/fig2_sigma_by_season_py.png)",

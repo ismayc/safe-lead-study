@@ -22,8 +22,8 @@ small to say either way.
 <div class="value">2.43 to 2.78</div>
 <div class="sub">NBA sigma, in points per square-root minute, first era against last. The two 95% intervals do not overlap.</div></div>
 <div class="tile"><div class="label">Last-minute leads</div>
-<div class="value">6.2 times</div>
-<div class="sub">How much more often NBA leads of 7 to 10 are lost in the final minute than the random-walk model predicts, per score reading (0.17% against 0.03%). 95% interval 4.2 to 8.6, resampling games: the comebacks come from only 45 games.</div></div>
+<div class="value">4.1 times</div>
+<div class="sub">How much more often NBA leads of 7 to 10 with a minute left are lost than the random-walk model predicts, one reading per game (95% interval 2.8 to 5.5). Per score reading over the final minute it is 6.2 times (4.2 to 8.6), but those comebacks come from only 45 games.</div></div>
 </div>
 
 <div class="eyebrow beat">The question</div>
@@ -78,7 +78,10 @@ The data show that the rate rose, not how. Across the six eras, a steady
 trend fits these 6,816 games far better than no change (a likelihood-ratio
 test gives p < 0.001). The largest single move between neighboring eras
 was into 2016-17 to 2020-21, from 7.8% to 10.2%, and its 95% interval,
-+0.0 to +4.8 points, only just excludes zero. The first move, into 2001-02
++0.03 to +4.8 points, only just excludes zero. That step is the largest of
+five, picked after looking, and it would not survive an adjustment for that
+choice: the adjusted interval is -0.7 to +5.5 points. The first move, into
+2001-02
 to 2005-06, was nearly as large: +1.8 points (-0.3 to +4.0). One step fits
 no better than the steady trend, and a separate rate for each era is no
 clear gain over either (p = 0.57 against the trend). So these games cannot
@@ -99,9 +102,11 @@ remains. This study does not test why the rate rose.
 The WNBA shows no clear change. None of its six situations has an interval
 that excludes zero. For example, entering the fourth up 10 to 14, the
 trailing team won 3.5% of the time in 1997 to 2001. It won 3.7% in 2022 to
-2026. The change is +0.2 points. The interval is -4.1 to +3.9. However, the
-WNBA samples in these situations are 18% the size of the NBA's, so a change
-as large as the NBA's cannot be ruled out either.
+2026. The change is +0.2 points. The interval is -4.1 to +3.9. The WNBA
+samples in these situations are 18% the size of the NBA's. That unadjusted
+interval just excludes a rise as large as the NBA's +4.3, but the adjusted
+one, -6.8 to +5.9, does not. In each of the other five situations, the WNBA
+interval contains the NBA's change in that same situation.
 
 <div class="eyebrow beat">Safe leads</div>
 
@@ -137,8 +142,10 @@ Much of that rise came between neighboring eras: sigma was 2.55 (2.47 to
 and those intervals do not overlap either. The model's 1% safe lead entering
 the fourth quarter moved from 19.6 points (18.8 to 20.4) to 22.4 (21.6 to
 23.2). Those intervals cover only the sampling error in sigma. The model
-also overstates comebacks from big leads with time left (below), so its
-safe lead likely reads high. In the WNBA, sigma went from 2.14 (1.96 to
+also overstates comebacks from big leads with time left (below). Era by era
+(point estimates only), it does so in every era from 2001-02 to 2005-06 on,
+so its safe leads for those eras likely read high; in 1996-97 to 2000-01 it
+was close. In the WNBA, sigma went from 2.14 (1.96 to
 2.34) to 2.44 (2.27 to 2.64), and those intervals overlap.
 
 Sigma is measured per square-root minute, so a faster pace alone raises it:

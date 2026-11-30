@@ -175,9 +175,14 @@ def fig_curve(safe: pl.DataFrame, bsafe: pl.DataFrame, sboot: pl.DataFrame) -> g
                              font=dict(color=color, size=12))
     last = sboot.filter((pl.col("league") == "nba") & (pl.col("era") == eras[-1])
                         & (pl.col("T") == 720)).row(0, named=True)
+    first = sboot.filter((pl.col("league") == "nba") & (pl.col("era") == eras[0])
+                         & (pl.col("T") == 720)).row(0, named=True)
+    # The title says the observed safe lead has not detectably moved.
+    if first["boot_hi"] < last["boot_lo"] or last["boot_hi"] < first["boot_lo"]:
+        raise SystemExit("fig3 title: the first and last era safe-lead intervals no longer overlap")
     f.update_layout(**base_layout(
         f"About {last['safe_lead']} points ({last['boot_lo']} to {last['boot_hi']}) is safe "
-        "entering an NBA fourth quarter now; the model's safe lead has grown",
+        "entering an NBA fourth quarter, as in the 1990s; the model's safe lead grew",
         "Minutes of regulation left", "Lead lost 1% of the time or less (points)", height=460))
     return f
 

@@ -5,7 +5,9 @@
    comeback on era: no change, a linear trend over the six eras, one step at
    the era with the largest rise over its neighbor, and one rate per era.
    Likelihood-ratio tests say which the data can tell apart. The neighbor
-   steps get Newcombe intervals.
+   steps get Newcombe intervals, and a Bonferroni-adjusted pair
+   (change_lo_adj, change_hi_adj) for picking one of the league's steps
+   after looking (two-sided 95%, z = qnorm(1 - 0.05 / (2 x steps))).
 2. Does the rise depend on the exact situation chosen? The same first-era
    against last-era comparison at five times (14:00 to 10:00 left in the
    NBA) and four lead bands: 20 neighboring specifications.
@@ -36,6 +38,7 @@ from __future__ import annotations
 import argparse
 import math
 import sys
+from statistics import NormalDist
 from pathlib import Path
 
 import numpy as np
@@ -77,12 +80,15 @@ def era_steps(cps: pl.DataFrame) -> pl.DataFrame:
     for league in ("nba", "wnba"):
         x = (q4_games(cps, league).group_by("era")
              .agg(n=pl.len(), k=pl.col("comeback").sum()).sort("era"))
+        z_adj = NormalDist().inv_cdf(1 - 0.05 / (2 * (x.height - 1)))
         for i in range(1, x.height):
             f, t = x.row(i - 1, named=True), x.row(i, named=True)
             d, lo, hi = lib.newcombe(t["k"], t["n"], f["k"], f["n"])
+            _, lo_a, hi_a = lib.newcombe(t["k"], t["n"], f["k"], f["n"], z_adj)
             rows.append({"league": league, "from_era": f["era"], "to_era": t["era"],
                          "from_rate": f["k"] / f["n"], "to_rate": t["k"] / t["n"],
-                         "change": d, "change_lo": lo, "change_hi": hi})
+                         "change": d, "change_lo": lo, "change_hi": hi,
+                         "change_lo_adj": lo_a, "change_hi_adj": hi_a})
     return pl.DataFrame(rows).with_columns(pl.col(pl.Float64).round(12))
 
 

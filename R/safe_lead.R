@@ -209,14 +209,19 @@ q4_games <- function(lg) {
 # 1. Neighbor steps and the step-or-trend test.
 steps <- bind_rows(lapply(c("nba", "wnba"), function(lg) {
   x <- q4_games(lg) |> group_by(era) |> summarise(n = n(), k = sum(comeback)) |> arrange(era)
+  # Bonferroni for picking one of the league's neighbor steps after looking.
+  z_adj <- qnorm(1 - 0.05 / (2 * (nrow(x) - 1)))
   x |>
     mutate(from_era = lag(era), from_rate = lag(k / n), to_rate = k / n,
            d = purrr::pmap(list(k, n, lag(k), lag(n)), function(k2, n2, k1, n1)
-             if (is.na(k1)) c(NA, NA, NA) else newcombe(k2, n2, k1, n1))) |>
+             if (is.na(k1)) c(NA, NA, NA) else newcombe(k2, n2, k1, n1)),
+           da = purrr::pmap(list(k, n, lag(k), lag(n)), function(k2, n2, k1, n1)
+             if (is.na(k1)) c(NA, NA, NA) else newcombe(k2, n2, k1, n1, z_adj))) |>
     filter(!is.na(from_era)) |>
     transmute(league = lg, from_era, to_era = era, from_rate, to_rate,
               change = purrr::map_dbl(d, 1), change_lo = purrr::map_dbl(d, 2),
-              change_hi = purrr::map_dbl(d, 3))
+              change_hi = purrr::map_dbl(d, 3), change_lo_adj = purrr::map_dbl(da, 2),
+              change_hi_adj = purrr::map_dbl(da, 3))
 }))
 write_csv(steps, "output/q4_era_steps_r.csv")
 
