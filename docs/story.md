@@ -23,7 +23,7 @@ small to say either way.
 <div class="sub">NBA sigma, in points per square-root minute, first era against last. The two 95% intervals do not overlap.</div></div>
 <div class="tile"><div class="label">Last-minute leads</div>
 <div class="value">4.1 times</div>
-<div class="sub">How much more often NBA leads of 7 to 10 with a minute left are lost than the random-walk model predicts, one reading per game (95% interval 2.8 to 5.5). Per score reading over the final minute it is 6.2 times (4.2 to 8.6), but those comebacks come from only 45 games.</div></div>
+<div class="sub">How much more often NBA leads of 7 to 10 with a minute left are lost than the random-walk model predicts, one reading per game (95% interval 2.8 to 5.5, with sigma held at its fit). Per score reading over the final minute it is 6.2 times (4.2 to 8.6), but those comebacks come from only 45 games.</div></div>
 </div>
 
 <div class="eyebrow beat">The question</div>
@@ -56,8 +56,8 @@ interval.
 
 Games are included only if their play-by-play final matches the league's
 game log. The running score must never jump by more than one basket on a
-single row. We leave out 55 NBA and 27 WNBA games because they fail these
-checks. Every table was computed twice, in Python and in R, and the two
+single row. We leave out 55 NBA and 27 WNBA games: 38 and 22 fail these
+checks, and 17 and 5 have no play-by-play or game-log record. Every table was computed twice, in Python and in R, and the two
 agree on every cell. The one exception is the ends of the intervals from
 resampling games: each language draws its own random games, so those ends
 agree within the tolerances the reconciliation states.
@@ -90,7 +90,7 @@ tell a step from a steady rise.
 The rise does not hinge on the exact moment or lead band. The six
 situations were picked after a first look at the data, so the study also
 moved this comparison to every combination of five times, 14:00 to 10:00
-left, and four lead bands, 8 to 12 through 12 to 16. All 20 comparisons
+left, and four lead bands (8 to 12, 9 to 15, 10 to 14, and 12 to 16). All 20 comparisons
 show a rise whose 95% interval is above zero. The smallest is +2.4 points
 (+0.6 to +4.2) and the largest +5.5 (+3.1 to +7.9).
 
@@ -180,7 +180,9 @@ reasons are late-game fouling, three-point attempts, and timeouts, which add
 variance that a constant-rate random walk has no room for. The error runs
 the other way for big leads with time left. With 6 to 12 minutes to play,
 leads of 16 or more are lost 0.54% of the time. This is compared to 0.79%
-predicted, a ratio of 0.69 (0.57 to 0.82). Big leads
+predicted, a ratio of 0.69 (0.57 to 0.82). These ratio intervals hold
+sigma at its era fit, so they cover only the game-to-game variation in the
+comebacks, not the sampling error in sigma. Big leads
 belong disproportionately to better teams, and the model has no term for
 team strength (an interpretation, not tested here). For the endgame, the
 observed counts are the better guide.

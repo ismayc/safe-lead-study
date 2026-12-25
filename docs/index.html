@@ -286,7 +286,7 @@ small to say either way.</p>
 <div class="sub">NBA <abbr data-tip="The model&#x27;s measure of volatility, in points per square root of a minute. The margin&#x27;s typical swing over T minutes is sigma times the square root of T." tabindex="0">sigma</abbr>, in points per square-root minute, first era against last. The two <abbr data-tip="A range computed so that, over many repeated samples, about 95% of such ranges would contain the true value." tabindex="0">95% intervals</abbr> do not overlap.</div></div>
 <div class="tile"><div class="label">Last-minute leads</div>
 <div class="value">4.1 times</div>
-<div class="sub">How much more often NBA leads of 7 to 10 with a minute left are lost than the <abbr data-tip="A path in which each step is random and does not depend on earlier steps." tabindex="0">random-walk</abbr> model predicts, one reading per game (<abbr data-tip="A range computed so that, over many repeated samples, about 95% of such ranges would contain the true value." tabindex="0">95% interval</abbr> 2.8 to 5.5). Per score reading over the final minute it is 6.2 times (4.2 to 8.6), but those comebacks come from only 45 games.</div></div>
+<div class="sub">How much more often NBA leads of 7 to 10 with a minute left are lost than the <abbr data-tip="A path in which each step is random and does not depend on earlier steps." tabindex="0">random-walk</abbr> model predicts, one reading per game (<abbr data-tip="A range computed so that, over many repeated samples, about 95% of such ranges would contain the true value." tabindex="0">95% interval</abbr> 2.8 to 5.5, with <abbr data-tip="The model&#x27;s measure of volatility, in points per square root of a minute. The margin&#x27;s typical swing over T minutes is sigma times the square root of T." tabindex="0">sigma</abbr> held at its fit). Per score reading over the final minute it is 6.2 times (4.2 to 8.6), but those comebacks come from only 45 games.</div></div>
 </div>
 
 <div class="eyebrow beat" id="the-question">The question</div>
@@ -314,8 +314,8 @@ smooth <abbr data-tip="The smallest lead at which that lead and every larger one
 interval.</p>
 <p>Games are included only if their <abbr data-tip="The league&#x27;s event-by-event log of a game, including the running score." tabindex="0">play-by-play</abbr> final matches the league's
 game log. The running score must never jump by more than one basket on a
-single row. We leave out 55 NBA and 27 WNBA games because they fail these
-checks. Every table was computed twice, in Python and in R, and the two
+single row. We leave out 55 NBA and 27 WNBA games: 38 and 22 fail these
+checks, and 17 and 5 have no <abbr data-tip="The league&#x27;s event-by-event log of a game, including the running score." tabindex="0">play-by-play</abbr> or game-log record. Every table was computed twice, in Python and in R, and the two
 agree on every cell. The one exception is the ends of the intervals from
 <abbr data-tip="A bootstrap: draw games at random, with replacement, from the games in the data, recompute the number, and repeat thousands of times. The middle 95% of the results is the interval. Drawing whole games keeps a game&#x27;s correlated readings together." tabindex="0">resampling games</abbr>: each language draws its own random games, so those ends
 agree within the tolerances the reconciliation states.</p>
@@ -343,7 +343,7 @@ tell a step from a steady rise.</p>
 <p>The rise does not hinge on the exact moment or lead band. The six
 situations were picked after a first look at the data, so the study also
 moved this comparison to every combination of five times, 14:00 to 10:00
-left, and four lead bands, 8 to 12 through 12 to 16. All 20 comparisons
+left, and four lead bands (8 to 12, 9 to 15, 10 to 14, and 12 to 16). All 20 comparisons
 show a rise whose <abbr data-tip="A range computed so that, over many repeated samples, about 95% of such ranges would contain the true value." tabindex="0">95% interval</abbr> is above zero. The smallest is +2.4 points
 (+0.6 to +4.2) and the largest +5.5 (+3.1 to +7.9).</p>
 <p>Across the six NBA situations, three show a rise whose interval excludes
@@ -418,7 +418,9 @@ reasons are late-game fouling, three-point attempts, and timeouts, which add
 variance that a constant-rate <abbr data-tip="A path in which each step is random and does not depend on earlier steps." tabindex="0">random walk</abbr> has no room for. The error runs
 the other way for big leads with time left. With 6 to 12 minutes to play,
 leads of 16 or more are lost 0.54% of the time. This is compared to 0.79%
-predicted, a ratio of 0.69 (0.57 to 0.82). Big leads
+predicted, a ratio of 0.69 (0.57 to 0.82). These ratio intervals hold
+<abbr data-tip="The model&#x27;s measure of volatility, in points per square root of a minute. The margin&#x27;s typical swing over T minutes is sigma times the square root of T." tabindex="0">sigma</abbr> at its era fit, so they cover only the game-to-game variation in the
+comebacks, not the sampling error in <abbr data-tip="The model&#x27;s measure of volatility, in points per square root of a minute. The margin&#x27;s typical swing over T minutes is sigma times the square root of T." tabindex="0">sigma</abbr>. Big leads
 belong disproportionately to better teams, and the model has no term for
 team strength (an interpretation, not tested here). For the endgame, the
 observed counts are the better guide.</p>

@@ -62,6 +62,13 @@ def lo_pts(x: float) -> str:
     return f"{100 * x:+.2f}" if abs(100 * x) < 0.05 else pts(x)
 
 
+def end_pts(x: float) -> str:
+    """An interval end in points, with three decimals when one decimal would
+    print a nonzero value as -0.0 or +0.0, so an end that only just crosses
+    zero shows its sign."""
+    return f"{100 * x:+.3f}" if x != 0 and abs(100 * x) < 0.05 else pts(x)
+
+
 def step_survives_adjustment(big: dict) -> bool:
     """Whether the largest neighbor-era step still excludes zero after the
     Bonferroni adjustment in q4_era_steps.csv (change_lo_adj, change_hi_adj,
@@ -98,7 +105,11 @@ def results() -> str:
 
     used = cov.group_by("league").agg(pl.col("games_used").sum(),
                                       out=pl.sum_horizontal("final_mismatch", "stamp_jump",
-                                                            "no_events", "no_gamelog").sum())
+                                                            "no_events", "no_gamelog").sum(),
+                                      failed=pl.sum_horizontal("final_mismatch",
+                                                               "stamp_jump").sum(),
+                                      missing=pl.sum_horizontal("no_events",
+                                                                "no_gamelog").sum())
     u = {r["league"]: r for r in used.iter_rows(named=True)}
     seasons = {lg: cov.filter(pl.col("league") == lg)["season"].to_list() for lg in LEAGUE}
     lines = [
@@ -106,8 +117,10 @@ def results() -> str:
         f"{seasons['nba'][-1]}) and {u['wnba']['games_used']:,} WNBA games "
         f"({seasons['wnba'][0]} to {seasons['wnba'][-1]}), every regular-season game whose "
         "final score matches LeagueGameLog and whose running score never jumps by more than "
-        f"one basket; {u['nba']['out']} NBA and {u['wnba']['out']} WNBA games fail those "
-        "checks and are left out (per season in `output/coverage.csv`). Every table below "
+        f"one basket. {u['nba']['out']} NBA and {u['wnba']['out']} WNBA games are left out: "
+        f"{u['nba']['failed']} and {u['wnba']['failed']} fail those checks, and "
+        f"{u['nba']['missing']} and {u['wnba']['missing']} have no play-by-play or game-log "
+        "record (per season in `output/coverage.csv`). Every table below "
         "is computed twice, in Python and in R from the same events, and the two agree on "
         "every cell (`python/04_reconcile.py`), except the ends of the intervals from "
         "resampling games: each language draws its own random games, so those ends agree "
@@ -127,8 +140,9 @@ def results() -> str:
     for r in chg.iter_rows(named=True):
         lines.append(
             f"| {r['situation']} | {LEAGUE[r['league']]} | {pct(r['first_rate'])} | "
-            f"{pct(r['last_rate'])} | {pts(r['change'])} ({pts(r['change_lo'])} to "
-            f"{pts(r['change_hi'])}) [{pts(r['change_lo_adj'])} to {pts(r['change_hi_adj'])}] |")
+            f"{pct(r['last_rate'])} | {pts(r['change'])} ({end_pts(r['change_lo'])} to "
+            f"{end_pts(r['change_hi'])}) [{end_pts(r['change_lo_adj'])} to "
+            f"{end_pts(r['change_hi_adj'])}] |")
     nba = chg.filter(pl.col("league") == "nba")
     plain = nba.filter(pl.col("change_lo") > 0)["situation"].to_list()
     adj = nba.filter(pl.col("change_lo_adj") > 0)["situation"].to_list()
@@ -310,6 +324,8 @@ def results() -> str:
         f"{pct(mid['pred'], 2)} predicted (ratio {bg['ratio']:.2f}, {bg['ratio_lo']:.2f} to "
         f"{bg['ratio_hi']:.2f}): big leads belong disproportionately to better "
         "teams, which a model with no drift ignores (an interpretation, not tested here). "
+        "These ratio intervals hold sigma at its era fit, so they cover only the "
+        "game-to-game variation in the comebacks, not the sampling error in sigma. "
         "The model's safe-lead intervals in the table above cover only the sampling error in "
         f"sigma, not this misfit. That {bg['ratio']:.2f} pools the eras. Era by era (point estimates "
         "only, no per-era intervals), the model overstates these comebacks in every era from "

@@ -481,6 +481,158 @@
    }
   },
   {
+   "token": "38",
+   "sign": "",
+   "before": "ve out # NBA and # WNBA games:",
+   "nth": 0,
+   "table": "output/coverage.csv",
+   "where": {},
+   "column": "expr",
+   "scale": 1,
+   "abs": false,
+   "expr": {
+    "op": "-",
+    "args": [
+     {
+      "agg": "sum",
+      "table": "output/coverage.csv",
+      "column": "final_mismatch",
+      "where": {
+       "league": "nba"
+      }
+     },
+     {
+      "op": "-",
+      "args": [
+       0,
+       {
+        "agg": "sum",
+        "table": "output/coverage.csv",
+        "column": "stamp_jump",
+        "where": {
+         "league": "nba"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "token": "22",
+   "sign": "",
+   "before": " # NBA and # WNBA games: # and",
+   "nth": 0,
+   "table": "output/coverage.csv",
+   "where": {},
+   "column": "expr",
+   "scale": 1,
+   "abs": false,
+   "expr": {
+    "op": "-",
+    "args": [
+     {
+      "agg": "sum",
+      "table": "output/coverage.csv",
+      "column": "final_mismatch",
+      "where": {
+       "league": "wnba"
+      }
+     },
+     {
+      "op": "-",
+      "args": [
+       0,
+       {
+        "agg": "sum",
+        "table": "output/coverage.csv",
+        "column": "stamp_jump",
+        "where": {
+         "league": "wnba"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "token": "17",
+   "sign": "",
+   "before": "# and # fail these checks, and",
+   "nth": 0,
+   "table": "output/coverage.csv",
+   "where": {},
+   "column": "expr",
+   "scale": 1,
+   "abs": false,
+   "expr": {
+    "op": "-",
+    "args": [
+     {
+      "agg": "sum",
+      "table": "output/coverage.csv",
+      "column": "no_events",
+      "where": {
+       "league": "nba"
+      }
+     },
+     {
+      "op": "-",
+      "args": [
+       0,
+       {
+        "agg": "sum",
+        "table": "output/coverage.csv",
+        "column": "no_gamelog",
+        "where": {
+         "league": "nba"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "token": "5",
+   "sign": "",
+   "before": "# fail these checks, and # and",
+   "nth": 0,
+   "table": "output/coverage.csv",
+   "where": {},
+   "column": "expr",
+   "scale": 1,
+   "abs": false,
+   "expr": {
+    "op": "-",
+    "args": [
+     {
+      "agg": "sum",
+      "table": "output/coverage.csv",
+      "column": "no_events",
+      "where": {
+       "league": "wnba"
+      }
+     },
+     {
+      "op": "-",
+      "args": [
+       0,
+       {
+        "agg": "sum",
+        "table": "output/coverage.csv",
+        "column": "no_gamelog",
+        "where": {
+         "league": "wnba"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
    "token": "5.8%",
    "sign": "",
    "before": "ntering the fourth quarter won",
@@ -796,7 +948,7 @@
   {
    "token": "20",
    "sign": "",
-   "before": "nds, # to # through # to # All",
+   "before": "# to # # to # and # to #). All",
    "nth": 0,
    "table": "output/robustness_grid.csv",
    "where": {},

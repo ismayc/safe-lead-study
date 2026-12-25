@@ -89,3 +89,28 @@ game is checked before use:
 
 Coverage per season, with the reason for every game left out:
 `output/coverage.csv`.
+
+## Second review fixes (December 25, 2026)
+
+An outside review and a verifier raised four findings. Each was checked
+against `output/` before any edit.
+
+1. Model-ratio intervals hold sigma fixed (method). `calibration_boot` in
+   `python/09_uncertainty.py` keeps each era's sigma at its point fit, so the
+   ratio intervals (6.2, 4.1, and 0.69) cover only game-to-game variation in
+   the comebacks. The story (text and the last-minute tile) and the
+   generated README section 3 now say so. Not done: refitting sigma inside
+   each bootstrap draw in Python and R, which would widen these intervals.
+   That is a method change and waits on Chester.
+2. Excluded games misattributed (nit). `output/coverage.csv` gives 38 NBA
+   and 22 WNBA games that fail the finals or score-jump checks, and 17 and 5
+   with no play-by-play or game-log record (totals 55 and 27). The story
+   and the README coverage line (from `python/06_report.py`) now split them.
+3. Grid lead bands (nit). The story named the bands "8 to 12 through 12 to
+   16", which reads as a sliding run of equal bands. It now lists all four
+   (8 to 12, 9 to 15, 10 to 14, and 12 to 16), as in
+   `output/robustness_grid.csv`.
+4. "-0.0" in the README situation table (nit). The adjusted lower end for
+   NBA 6:00 left, up 10 to 14 is -0.002 points. `06_report.py` now prints an
+   interval end that is nonzero but rounds to zero with three decimals, so
+   it reads "-0.002".

@@ -54,10 +54,6 @@
 00 @  combination of five times, #:  # seconds or minutes of a game-clock reading (14:00, 10:00, 6:00, 1:00), a time label
 10 @ bination of five times, #:# to  # seconds or minutes of a game-clock reading (14:00, 10:00, 6:00, 1:00), a time label
 00 @ ation of five times, #:# to #:  # seconds or minutes of a game-clock reading (14:00, 10:00, 6:00, 1:00), a time label
-8 @ #:# left, and four lead bands,  # lead-band label of a grid specification or situation (8 to 12 through 12 to 16; 7 to 10), a definition
-12 @ eft, and four lead bands, # to  # lead-band label of a grid specification or situation (8 to 12 through 12 to 16; 7 to 10), a definition
-12 @ our lead bands, # to # through  # lead-band label of a grid specification or situation (8 to 12 through 12 to 16; 7 to 10), a definition
-16 @ ead bands, # to # through # to  # lead-band label of a grid specification or situation (8 to 12 through 12 to 16; 7 to 10), a definition
 6 @ nts in ## to ## (# to #). With  # seconds or minutes of a game-clock reading (14:00, 10:00, 6:00, 1:00), a time label
 00 @  in ## to ## (# to #). With #:  # seconds or minutes of a game-clock reading (14:00, 10:00, 6:00, 1:00), a time label
 1% @ d one game more or less in the  # the 1% safe-lead threshold, a definition fixed by design
@@ -70,3 +66,11 @@
 10 @ nute halves through # and four  # WNBA quarter length in minutes from 2006 (lib.regulation), a rule fact
 10 @ tart of the fourth quarter" is  # seconds or minutes of a game-clock reading (14:00, 10:00, 6:00, 1:00), a time label
 00 @ t of the fourth quarter" is #:  # seconds or minutes of a game-clock reading (14:00, 10:00, 6:00, 1:00), a time label
+8 @ :# left, and four lead bands (  # lead-band label of a grid specification (the four bands 8 to 12, 9 to 15, 10 to 14, and 12 to 16), a definition
+12 @ eft, and four lead bands (# to  # lead-band label of a grid specification (the four bands 8 to 12, 9 to 15, 10 to 14, and 12 to 16), a definition
+9 @ t, and four lead bands (# to #  # lead-band label of a grid specification (the four bands 8 to 12, 9 to 15, 10 to 14, and 12 to 16), a definition
+15 @ d four lead bands (# to # # to  # lead-band label of a grid specification (the four bands 8 to 12, 9 to 15, 10 to 14, and 12 to 16), a definition
+10 @ four lead bands (# to # # to #  # lead-band label of a grid specification (the four bands 8 to 12, 9 to 15, 10 to 14, and 12 to 16), a definition
+14 @ lead bands (# to # # to # # to  # lead-band label of a grid specification (the four bands 8 to 12, 9 to 15, 10 to 14, and 12 to 16), a definition
+12 @ ands (# to # # to # # to # and  # lead-band label of a grid specification (the four bands 8 to 12, 9 to 15, 10 to 14, and 12 to 16), a definition
+16 @ (# to # # to # # to # and # to  # lead-band label of a grid specification (the four bands 8 to 12, 9 to 15, 10 to 14, and 12 to 16), a definition
